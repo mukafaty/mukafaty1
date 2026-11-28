@@ -1,9 +1,5 @@
-import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Eye, Search, UsersRound } from "lucide-react";
-import { InternalStatsCards } from "@/components/internal-marketers/InternalStatsCards";
-import { INTERNAL_MARKETERS, internalClientStats } from "@/data/internalMarketers";
-import { useInternalClients } from "@/data/internalMarketersStore";
+import { createFileRoute } from "@tanstack/react-router";
+import { Eye, UsersRound } from "lucide-react";
 
 export const Route = createFileRoute("/admin/internal-marketers")({
   head: () => ({
@@ -21,14 +17,39 @@ export const Route = createFileRoute("/admin/internal-marketers")({
 });
 
 const card = "rounded-2xl border border-admin-navy/5 bg-card shadow-[0_2px_10px_-4px_rgb(15_30_70/0.12)]";
-const HEADERS = ["المسوق", "إجمالي العملاء", "جاري المعالجة", "لا يرغب", "تم التسجيل", "الإجراء"];
+
+const TEAM_HEADERS = ["المسوق", "إجمالي العملاء", "جاري المعالجة", "لا يرغب", "تم التسجيل", "الإجراء"];
+
+/** Fixed demo numbers for the visual review only — no accounts, no database. */
+const TEAM_ROWS = [
+  { name: "ماجد المظلوم", total: 12, processing: 5, uninterested: 3, registered: 4 },
+  { name: "عبدالرحمن الزهارنة", total: 9, processing: 4, uninterested: 2, registered: 3 },
+  { name: "أحمد يوسف", total: 15, processing: 6, uninterested: 3, registered: 6 },
+  { name: "سرمد خالد", total: 7, processing: 2, uninterested: 3, registered: 2 },
+  { name: "أنس المظلوم", total: 11, processing: 4, uninterested: 2, registered: 5 },
+];
+
+const CLIENT_HEADERS = ["اسم العميل", "البرنامج التدريبي", "الحالة"];
+
+const EXAMPLE_CLIENTS = [
+  { name: "فادي حسن المالكي", program: "دبلوم إدارة الموارد البشرية", status: "processing" },
+  { name: "سلطان أحمد البقمي", program: "دبلوم الأمن السيبراني", status: "uninterested" },
+  { name: "خالد ناصر العتيبي", program: "دبلوم التسويق الرقمي", status: "registered" },
+] as const;
+
+const STATUS_LABEL = {
+  processing: "جاري المعالجة",
+  uninterested: "لا يرغب",
+  registered: "تم التسجيل",
+} as const;
+
+const STATUS_TONE = {
+  processing: "bg-admin-amber/15 text-admin-amber",
+  uninterested: "bg-admin-red/10 text-admin-red",
+  registered: "bg-admin-green/10 text-admin-green",
+} as const;
 
 function InternalMarketersPage() {
-  const { clients, ready } = useInternalClients();
-  const [query, setQuery] = useState("");
-  const stats = useMemo(() => internalClientStats(clients), [clients]);
-  const marketers = INTERNAL_MARKETERS.filter((marketer) => marketer.name.includes(query.trim()));
-
   return (
     <div className="space-y-5">
       <div>
@@ -38,51 +59,60 @@ function InternalMarketersPage() {
         <p className="mt-1 text-sm text-muted-foreground">متابعة فريق المتابعة الداخلي والعملاء المسندين إلى كل مسوق</p>
       </div>
 
-      <InternalStatsCards stats={stats} ready={ready} />
-
-      <div className={`${card} p-4`}>
-        <div className="relative max-w-xl">
-          <Search size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            aria-label="بحث باسم المسوق"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="بحث باسم المسوق"
-            className="h-11 w-full rounded-xl border border-admin-navy/10 bg-card pe-3 ps-10 text-sm outline-none focus:border-admin-blue"
-          />
-        </div>
-      </div>
-
       <section className={`${card} min-w-0 p-4 md:p-5`}>
         <h2 className="mb-4 text-lg font-extrabold">فريق المسوقين الداخليين</h2>
         <div className="w-full overflow-x-auto">
           <table className="w-full min-w-[850px] text-right text-sm">
             <thead>
               <tr className="bg-admin-canvas text-admin-navy">
-                {HEADERS.map((header) => <th key={header} className="whitespace-nowrap px-4 py-3 font-bold">{header}</th>)}
+                {TEAM_HEADERS.map((header) => <th key={header} className="whitespace-nowrap px-4 py-3 font-bold">{header}</th>)}
               </tr>
             </thead>
             <tbody>
-              {marketers.map((marketer) => {
-                const marketerStats = internalClientStats(clients, marketer.id);
-                return (
-                  <tr key={marketer.id} className="border-b border-admin-navy/5 last:border-0">
-                    <td className="whitespace-nowrap px-4 py-4 font-bold">{marketer.name}</td>
-                    <td className="px-4 py-4 font-bold">{ready ? marketerStats.total : "—"}</td>
-                    <td className="px-4 py-4">{ready ? marketerStats.processing : "—"}</td>
-                    <td className="px-4 py-4">{ready ? marketerStats.uninterested : "—"}</td>
-                    <td className="px-4 py-4">{ready ? marketerStats.registered : "—"}</td>
-                    <td className="px-4 py-4">
-                      <Link to="/admin/internal-marketers/$id" params={{ id: marketer.id }} className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg bg-admin-blue px-4 text-xs font-bold text-primary-foreground hover:bg-admin-navy">
-                        <Eye size={16} /> عرض العملاء
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-              {ready && marketers.length === 0 && (
-                <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">لا يوجد مسوق مطابق للبحث.</td></tr>
-              )}
+              {TEAM_ROWS.map((row) => (
+                <tr key={row.name} className="border-b border-admin-navy/5 last:border-0">
+                  <td className="whitespace-nowrap px-4 py-4 font-bold">{row.name}</td>
+                  <td className="px-4 py-4 font-bold">{row.total}</td>
+                  <td className="px-4 py-4">{row.processing}</td>
+                  <td className="px-4 py-4">{row.uninterested}</td>
+                  <td className="px-4 py-4">{row.registered}</td>
+                  <td className="px-4 py-4">
+                    <button
+                      type="button"
+                      aria-label={`عرض عملاء ${row.name}`}
+                      className="inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-admin-blue px-4 text-xs font-bold text-primary-foreground hover:bg-admin-navy"
+                    >
+                      <Eye size={16} /> عرض العملاء
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className={`${card} min-w-0 p-4 md:p-5`}>
+        <h2 className="mb-4 text-lg font-extrabold">عملاء أحمد يوسف — مثال توضيحي</h2>
+        <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[620px] text-right text-sm">
+            <thead>
+              <tr className="bg-admin-canvas text-admin-navy">
+                {CLIENT_HEADERS.map((header) => <th key={header} className="whitespace-nowrap px-4 py-3 font-bold">{header}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {EXAMPLE_CLIENTS.map((client) => (
+                <tr key={client.name} className="border-b border-admin-navy/5 last:border-0">
+                  <td className="whitespace-nowrap px-4 py-4 font-bold">{client.name}</td>
+                  <td className="whitespace-nowrap px-4 py-4">{client.program}</td>
+                  <td className="px-4 py-4">
+                    <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${STATUS_TONE[client.status]}`}>
+                      {STATUS_LABEL[client.status]}
+                    </span>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
