@@ -92,7 +92,8 @@ export const referralLinks: ReferralLink[] = [
   {
     id: "discount-code",
     title: "كود الخصم",
-    value: "AHMED15",
+    // Same source as quick-share so both pages always show the selected ad's code.
+    value: quickShareAd.discountCode,
   },
 ];
 

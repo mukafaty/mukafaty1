@@ -251,11 +251,13 @@ function CopyButton({
   label,
   className,
   showIcon = false,
+  successMessage = "تم النسخ إلى الحافظة",
 }: {
   value: string;
   label: string;
   className: string;
   showIcon?: boolean;
+  successMessage?: string;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -264,7 +266,7 @@ function CopyButton({
     if (!succeeded) return;
 
     setCopied(true);
-    toast.success("تم النسخ إلى الحافظة");
+    toast.success(successMessage);
     window.setTimeout(() => setCopied(false), 1800);
   };
 
@@ -287,12 +289,32 @@ function triggerDownload(url: string, filename: string) {
   document.body.removeChild(anchor);
 }
 
-function ReferralLinkCard({ title, value }: { title: string; value: string }) {
+function ReferralLinkCard({
+  title,
+  value,
+  isDiscount = false,
+}: {
+  title: string;
+  value: string;
+  isDiscount?: boolean;
+}) {
+  if (isDiscount && !value.trim()) {
+    return (
+      <div className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
+        <h3 className="text-center text-sm font-black text-navy">{title}</h3>
+        <p className="rounded-2xl bg-[#F0F7FF] p-3 text-center text-xs font-bold text-muted-foreground">
+          لا يوجد كود خصم لهذا الإعلان
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-3 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
       <h3 className="text-center text-sm font-black text-navy">{title}</h3>
       <div className="flex items-center gap-2 rounded-2xl bg-[#F0F7FF] p-2">
         <input
+          aria-label={title}
+          dir={isDiscount ? "ltr" : undefined}
           type="text"
           readOnly
           value={value}
@@ -302,6 +324,7 @@ function ReferralLinkCard({ title, value }: { title: string; value: string }) {
           value={value}
           label="نسخ"
           showIcon
+          successMessage={isDiscount ? "تم نسخ كود الخصم" : "تم النسخ إلى الحافظة"}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#006BFE] px-4 py-2.5 text-xs font-black text-white transition-colors hover:bg-[#0058D4]"
         />
       </div>
@@ -630,12 +653,13 @@ function ProSharePage() {
         id="referral-links"
         className="scroll-mt-5 overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5 lg:p-6"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {referralLinks.filter((link) => link.id !== "discount-code").map((link) => (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {referralLinks.map((link) => (
             <ReferralLinkCard
               key={link.id}
               title={link.title}
               value={link.value}
+              isDiscount={link.id === "discount-code"}
             />
           ))}
         </div>

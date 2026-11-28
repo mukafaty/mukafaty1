@@ -76,7 +76,25 @@ const mobileOnlyPlatforms: SharePlatform[] = ["instagram", "tiktok", "snapchat"]
 
 const ad = quickSharePageAd;
 
-function CopyField({ value, label }: { value: string; label: string }) {
+function CopyField({
+  value,
+  label,
+  emptyMessage,
+}: {
+  value: string;
+  label: string;
+  emptyMessage?: string;
+}) {
+  if (!value.trim()) {
+    return (
+      <div className="space-y-3 rounded-3xl border border-border bg-card p-5 shadow-sm">
+        <h3 className="text-base font-bold text-navy">{label}</h3>
+        <p className="rounded-2xl border border-border bg-muted/50 px-4 py-3 text-sm font-bold text-muted-foreground">
+          {emptyMessage ?? "غير متاح"}
+        </p>
+      </div>
+    );
+  }
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(value);
@@ -286,9 +304,14 @@ function QuickSharePage() {
       </div>
 
       {/* رابط الإحالة وكود الخصم */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <CopyField value={ad.baseReferralLink} label="رابط الإحالة" />
         <CopyField value={quickSharePageShortLink} label="رابط الإحالة المختصر" />
+        <CopyField
+          value={ad.discountCode}
+          label="كود الخصم"
+          emptyMessage="لا يوجد كود خصم لهذا الإعلان"
+        />
       </div>
     </section>
   );
