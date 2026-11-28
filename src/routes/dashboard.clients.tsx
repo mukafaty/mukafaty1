@@ -14,6 +14,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { CountUp } from "@/components/dashboard/CountUp";
+import { InternalDashboardClients } from "@/components/internal-marketers/InternalDashboardClients";
+import { getDemoSession, isInternalDemoSession } from "@/lib/demo-auth";
 
 export const Route = createFileRoute("/dashboard/clients")({
   head: () => ({
@@ -25,6 +27,8 @@ export const Route = createFileRoute("/dashboard/clients")({
         property: "og:description",
         content: "قائمة العملاء والإحالات الخاصة بك مع حالة التسجيل والمكافآت.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ClientsPage,
@@ -376,6 +380,12 @@ function Select({
 }
 
 function ClientsPage() {
+  const session = getDemoSession();
+  if (isInternalDemoSession(session)) return <InternalDashboardClients marketerId={session.marketerId} />;
+  return <ExternalClientsPage />;
+}
+
+function ExternalClientsPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string>("كل الحالات");
   const [city, setCity] = useState<string>("كل المدن");

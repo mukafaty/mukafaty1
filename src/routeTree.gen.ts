@@ -27,6 +27,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAdsRouteImport } from './routes/admin.ads'
 import { Route as AdminExternalMarketersRouteImport } from './routes/admin.external-marketers'
 import { Route as AdminInterestsRouteImport } from './routes/admin.interests'
+import { Route as AdminInternalMarketersRouteImport } from './routes/admin.internal-marketers'
 import { Route as AdminProgramsRouteImport } from './routes/admin.programs'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardAboutRouteImport } from './routes/dashboard.about'
@@ -43,6 +44,7 @@ import { Route as LoginPasswordRouteImport } from './routes/login_.password'
 import { Route as RShortCodeRouteImport } from './routes/r.$shortCode'
 import { Route as AdminAdsNewRouteImport } from './routes/admin.ads_.new'
 import { Route as AdminExternalMarketersIdRouteImport } from './routes/admin.external-marketers_.$id'
+import { Route as AdminInternalMarketersIdRouteImport } from './routes/admin.internal-marketers_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -134,6 +136,11 @@ const AdminInterestsRoute = AdminInterestsRouteImport.update({
   path: '/interests',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminInternalMarketersRoute = AdminInternalMarketersRouteImport.update({
+  id: '/internal-marketers',
+  path: '/internal-marketers',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminProgramsRoute = AdminProgramsRouteImport.update({
   id: '/programs',
   path: '/programs',
@@ -215,6 +222,12 @@ const AdminExternalMarketersIdRoute =
     path: '/external-marketers/$id',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminInternalMarketersIdRoute =
+  AdminInternalMarketersIdRouteImport.update({
+    id: '/internal-marketers_/$id',
+    path: '/internal-marketers/$id',
+    getParentRoute: () => AdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -234,6 +247,7 @@ export interface FileRoutesByFullPath {
   '/admin/ads': typeof AdminAdsRoute
   '/admin/external-marketers': typeof AdminExternalMarketersRoute
   '/admin/interests': typeof AdminInterestsRoute
+  '/admin/internal-marketers': typeof AdminInternalMarketersRoute
   '/admin/programs': typeof AdminProgramsRoute
   '/dashboard/about': typeof DashboardAboutRoute
   '/dashboard/ads': typeof DashboardAdsRoute
@@ -251,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof DashboardIndexRoute
   '/admin/ads/new': typeof AdminAdsNewRoute
   '/admin/external-marketers/$id': typeof AdminExternalMarketersIdRoute
+  '/admin/internal-marketers/$id': typeof AdminInternalMarketersIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -268,6 +283,7 @@ export interface FileRoutesByTo {
   '/admin/ads': typeof AdminAdsRoute
   '/admin/external-marketers': typeof AdminExternalMarketersRoute
   '/admin/interests': typeof AdminInterestsRoute
+  '/admin/internal-marketers': typeof AdminInternalMarketersRoute
   '/admin/programs': typeof AdminProgramsRoute
   '/dashboard/about': typeof DashboardAboutRoute
   '/dashboard/ads': typeof DashboardAdsRoute
@@ -285,6 +301,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardIndexRoute
   '/admin/ads/new': typeof AdminAdsNewRoute
   '/admin/external-marketers/$id': typeof AdminExternalMarketersIdRoute
+  '/admin/internal-marketers/$id': typeof AdminInternalMarketersIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -305,6 +322,7 @@ export interface FileRoutesById {
   '/admin/ads': typeof AdminAdsRoute
   '/admin/external-marketers': typeof AdminExternalMarketersRoute
   '/admin/interests': typeof AdminInterestsRoute
+  '/admin/internal-marketers': typeof AdminInternalMarketersRoute
   '/admin/programs': typeof AdminProgramsRoute
   '/dashboard/about': typeof DashboardAboutRoute
   '/dashboard/ads': typeof DashboardAdsRoute
@@ -322,6 +340,7 @@ export interface FileRoutesById {
   '/dashboard/': typeof DashboardIndexRoute
   '/admin/ads_/new': typeof AdminAdsNewRoute
   '/admin/external-marketers_/$id': typeof AdminExternalMarketersIdRoute
+  '/admin/internal-marketers_/$id': typeof AdminInternalMarketersIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -343,6 +362,7 @@ export interface FileRouteTypes {
     | '/admin/ads'
     | '/admin/external-marketers'
     | '/admin/interests'
+    | '/admin/internal-marketers'
     | '/admin/programs'
     | '/dashboard/about'
     | '/dashboard/ads'
@@ -360,6 +380,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/admin/ads/new'
     | '/admin/external-marketers/$id'
+    | '/admin/internal-marketers/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -377,6 +398,7 @@ export interface FileRouteTypes {
     | '/admin/ads'
     | '/admin/external-marketers'
     | '/admin/interests'
+    | '/admin/internal-marketers'
     | '/admin/programs'
     | '/dashboard/about'
     | '/dashboard/ads'
@@ -394,6 +416,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/admin/ads/new'
     | '/admin/external-marketers/$id'
+    | '/admin/internal-marketers/$id'
   id:
     | '__root__'
     | '/'
@@ -413,6 +436,7 @@ export interface FileRouteTypes {
     | '/admin/ads'
     | '/admin/external-marketers'
     | '/admin/interests'
+    | '/admin/internal-marketers'
     | '/admin/programs'
     | '/dashboard/about'
     | '/dashboard/ads'
@@ -430,6 +454,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/admin/ads_/new'
     | '/admin/external-marketers_/$id'
+    | '/admin/internal-marketers_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -579,6 +604,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminInterestsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/internal-marketers': {
+      id: '/admin/internal-marketers'
+      path: '/internal-marketers'
+      fullPath: '/admin/internal-marketers'
+      preLoaderRoute: typeof AdminInternalMarketersRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/programs': {
       id: '/admin/programs'
       path: '/programs'
@@ -691,6 +723,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminExternalMarketersIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/internal-marketers_/$id': {
+      id: '/admin/internal-marketers_/$id'
+      path: '/internal-marketers/$id'
+      fullPath: '/admin/internal-marketers/$id'
+      preLoaderRoute: typeof AdminInternalMarketersIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -698,20 +737,24 @@ interface AdminRouteChildren {
   AdminAdsRoute: typeof AdminAdsRoute
   AdminExternalMarketersRoute: typeof AdminExternalMarketersRoute
   AdminInterestsRoute: typeof AdminInterestsRoute
+  AdminInternalMarketersRoute: typeof AdminInternalMarketersRoute
   AdminProgramsRoute: typeof AdminProgramsRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminAdsNewRoute: typeof AdminAdsNewRoute
   AdminExternalMarketersIdRoute: typeof AdminExternalMarketersIdRoute
+  AdminInternalMarketersIdRoute: typeof AdminInternalMarketersIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAdsRoute: AdminAdsRoute,
   AdminExternalMarketersRoute: AdminExternalMarketersRoute,
   AdminInterestsRoute: AdminInterestsRoute,
+  AdminInternalMarketersRoute: AdminInternalMarketersRoute,
   AdminProgramsRoute: AdminProgramsRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminAdsNewRoute: AdminAdsNewRoute,
   AdminExternalMarketersIdRoute: AdminExternalMarketersIdRoute,
+  AdminInternalMarketersIdRoute: AdminInternalMarketersIdRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

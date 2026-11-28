@@ -26,14 +26,19 @@ export const dashboardNav = [
   { title: "إعدادات الحساب", to: "/dashboard/settings", icon: Settings },
 ] as const;
 
-export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void }) {
+const internalDashboardNav = [
+  { title: "عملائي", to: "/dashboard/clients", icon: Users },
+] as const;
+
+export function DashboardSidebar({ onNavigate, internalOnly = false }: { onNavigate?: () => void; internalOnly?: boolean }) {
   const signOutMarketer = useMarketerSignOut();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const items = internalOnly ? internalDashboardNav : dashboardNav;
 
   return (
     <div className="flex h-full flex-col justify-between rounded-3xl bg-navy-deep p-4 text-primary-foreground">
       <nav className="flex flex-col gap-1.5">
-        {dashboardNav.map((item) => {
+        {items.map((item) => {
           const active = pathname === item.to;
           return (
             <Link

@@ -14,7 +14,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Home, UserRound, ClipboardList, LogOut, Search, Bell,
-  MessageSquareText, ChevronDown, Menu, X, Megaphone, MonitorPlay,
+  MessageSquareText, ChevronDown, Menu, X, Megaphone, MonitorPlay, UsersRound,
 } from "lucide-react";
 import logo from "@/assets/admin/mukafaty-logo-white.png.asset.json";
 import avatar from "@/assets/user-avatar.jpg.asset.json";
@@ -25,6 +25,7 @@ import {
 const nav = [
   { title: "الرئيسية", icon: Home, to: "/admin" },
   { title: "المسوقون (خارجي)", icon: UserRound, to: "/admin/external-marketers" },
+  { title: "المسوقون (داخلي)", icon: UsersRound, to: "/admin/internal-marketers" },
   { title: "تسجيلات الاهتمام", icon: ClipboardList, to: "/admin/interests" },
   { title: "إدارة الإعلانات", icon: Megaphone, to: "/admin/ads" },
   { title: "البرامج التدريبية", icon: MonitorPlay, to: "/admin/programs" },
@@ -40,7 +41,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
       <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 py-4">
         {nav.map((item) => {
-          const active = item.to ? pathname === item.to || pathname === item.to + "/" || (item.to === "/admin/external-marketers" && pathname.startsWith(item.to + "/")) : false;
+          const active = item.to ? pathname === item.to || pathname === item.to + "/" || ((item.to === "/admin/external-marketers" || item.to === "/admin/internal-marketers") && pathname.startsWith(item.to + "/")) : false;
           const cls = `flex w-full items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-bold transition-colors ${
             active ? "bg-card text-admin-blue shadow-sm" : "text-admin-navy hover:bg-card/70"
           }`;

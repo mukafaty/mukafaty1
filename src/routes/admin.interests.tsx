@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ClipboardList, Users, CalendarDays, Calendar, Clock, CheckCircle2, Search, RotateCcw, Download,
-  ChevronsLeft, ChevronsRight,
+  ChevronsLeft, ChevronsRight, UserRoundPlus,
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -10,6 +10,8 @@ import {
   buildInterestRecords, filterByRange, interestStats, periodRange,
   type InterestPeriod, type InterestRecord,
 } from "@/data/adminInterests";
+import { INTERNAL_MARKETERS, type InternalClient, type InternalMarketerId } from "@/data/internalMarketers";
+import { useInternalClients } from "@/data/internalMarketersStore";
 
 export const Route = createFileRoute("/admin/interests")({
   head: () => ({
@@ -29,7 +31,7 @@ export const Route = createFileRoute("/admin/interests")({
 const card = "rounded-2xl border border-admin-navy/5 bg-card shadow-[0_2px_10px_-4px_rgb(15_30_70/0.12)]";
 const field = "h-11 w-full rounded-xl border border-admin-navy/10 bg-card px-3 text-sm outline-none focus:border-admin-blue";
 const statusCls = { processing: "bg-admin-amber/15 text-admin-amber", registered: "bg-admin-green/10 text-admin-green" };
-const HEADERS = ["#", "اسم العميل", "رقم الجوال", "البرنامج التدريبي", "المدينة", "اسم المسوق", "تاريخ التسجيل", "الحالة"];
+const HEADERS = ["#", "اسم العميل", "رقم الجوال", "البرنامج التدريبي", "المدينة", "مسوق الإحالة الخارجي", "المسوق الداخلي", "تاريخ التسجيل", "الحالة"];
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const fmt = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -38,6 +40,7 @@ function InterestsPage() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => setNow(new Date()), []);
   const records = useMemo(() => (now ? buildInterestRecords(now) : []), [now]);
+  const { clients: internalClients, assignInterests } = useInternalClients();
 
   const [period, setPeriod] = useState<InterestPeriod>("all");
   const [pFrom, setPFrom] = useState("");
@@ -51,9 +54,19 @@ function InterestsPage() {
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
   const [exporting, setExporting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(() => new Set());
+  const [assignTo, setAssignTo] = useState<InternalMarketerId>(INTERNAL_MARKETERS[0]!.id);
+  const [assignmentMessage, setAssignmentMessage] = useState("");
 
   const inPeriod = useMemo(() => (now ? filterByRange(records, periodRange(period, now, pFrom, pTo)) : []), [records, period, pFrom, pTo, now]);
   const stats = now ? interestStats(inPeriod, now) : null;
+  const assignmentByInterest = useMemo(() => {
+    const map = new Map<number, InternalClient>();
+    internalClients.forEach((client) => {
+      if (client.sourceInterestId !== undefined) map.set(client.sourceInterestId, client);
+    });
+    return map;
+  }, [internalClients]);
 
   const rows = useMemo(() => {
     const t = q.trim();
@@ -74,6 +87,32 @@ function InterestsPage() {
   const upd = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setPage(1); };
   const reset = () => { setQ(""); setStatus("all"); setCity("all"); setProgram("all"); setFrom(""); setTo(""); setPage(1); };
   const pageNums = Array.from({ length: Math.min(5, pages) }, (_, i) => Math.min(Math.max(1, cur - 2), Math.max(1, pages - 4)) + i);
+  const allVisibleSelected = visible.length > 0 && visible.every((record) => selectedIds.has(record.id));
+
+  const toggleVisible = (checked: boolean) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      visible.forEach((record) => { if (checked) next.add(record.id); else next.delete(record.id); });
+      return next;
+    });
+  };
+
+  const toggleOne = (id: number, checked: boolean) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (checked) next.add(id); else next.delete(id);
+      return next;
+    });
+  };
+
+  const assignSelected = () => {
+    const chosen = records.filter((record) => selectedIds.has(record.id));
+    if (!chosen.length) return;
+    assignInterests(chosen, assignTo, new Date().toISOString());
+    const marketer = INTERNAL_MARKETERS.find((item) => item.id === assignTo);
+    setAssignmentMessage(`تم إسناد ${chosen.length} ${chosen.length === 1 ? "عميل" : "عملاء"} إلى ${marketer?.name ?? "المسوق الداخلي"}.`);
+    setSelectedIds(new Set());
+  };
 
   async function exportXlsx() {
     setExporting(true);
@@ -82,8 +121,12 @@ function InterestsPage() {
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet("تسجيلات الاهتمام", { views: [{ rightToLeft: true }] });
       ws.addRow(HEADERS).font = { bold: true };
-      rows.forEach((r: InterestRecord, i) => ws.addRow([i + 1, r.name, r.phone, r.program, r.city, r.marketer, fmt(r.date), INTEREST_STATUS_LABEL[r.status]]));
-      ws.columns.forEach((c, i) => { c.width = [6, 26, 14, 26, 14, 22, 18, 16][i] ?? 16; c.alignment = { horizontal: "right" }; });
+      rows.forEach((r: InterestRecord, i) => {
+        const assigned = assignmentByInterest.get(r.id);
+        const internalName = assigned ? INTERNAL_MARKETERS.find((item) => item.id === assigned.assignedTo)?.name ?? "—" : "غير مسند";
+        ws.addRow([i + 1, r.name, r.phone, r.program, r.city, r.marketer, internalName, fmt(r.date), INTEREST_STATUS_LABEL[r.status]]);
+      });
+      ws.columns.forEach((c, i) => { c.width = [6, 26, 14, 26, 14, 22, 22, 18, 16][i] ?? 16; c.alignment = { horizontal: "right" }; });
       const buf = await wb.xlsx.writeBuffer();
       const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
       const a = document.createElement("a");
@@ -164,28 +207,49 @@ function InterestsPage() {
             <Download size={16} /> تصدير
           </button>
         </div>
+
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-admin-canvas p-3">
+          <span className="inline-flex items-center gap-2 text-sm font-bold"><UserRoundPlus size={18} className="text-admin-blue" /> إسناد للمتابعة الداخلية</span>
+          <span className="text-xs text-muted-foreground">حدد عميلًا أو مجموعة عملاء من الجدول</span>
+          <div className="ms-auto flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold">{selectedIds.size} محدد</span>
+            <select aria-label="المسوق الداخلي للإسناد" value={assignTo} onChange={(event) => setAssignTo(event.target.value as InternalMarketerId)} className="h-10 min-w-48 rounded-xl border border-admin-navy/10 bg-card px-3 text-sm font-bold outline-none focus:border-admin-blue">
+              {INTERNAL_MARKETERS.map((marketer) => <option key={marketer.id} value={marketer.id}>{marketer.name}</option>)}
+            </select>
+            <button type="button" onClick={assignSelected} disabled={selectedIds.size === 0} className="h-10 rounded-xl bg-admin-blue px-4 text-sm font-bold text-primary-foreground hover:bg-admin-navy disabled:opacity-40">إسناد المحدد</button>
+          </div>
+        </div>
+        {assignmentMessage && <p role="status" className="mb-4 rounded-xl bg-admin-green/10 px-4 py-3 text-sm font-bold text-admin-green">{assignmentMessage}</p>}
+
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[960px] text-right text-sm">
+          <table className="w-full min-w-[1180px] text-right text-sm">
             <thead>
               <tr className="bg-admin-canvas text-admin-navy">
+                <th className="w-12 px-3 py-3"><input type="checkbox" aria-label="تحديد كل العملاء الظاهرين" checked={allVisibleSelected} onChange={(event) => toggleVisible(event.target.checked)} className="h-4 w-4 accent-[var(--admin-blue)]" /></th>
                 {HEADERS.map((h) => <th key={h} className="whitespace-nowrap px-3 py-3 font-bold">{h}</th>)}
               </tr>
             </thead>
             <tbody>
-              {visible.map((r, i) => (
-                <tr key={r.id} className="border-b border-admin-navy/5">
-                  <td className="px-3 py-3">{start + i + 1}</td>
-                  <td className="whitespace-nowrap px-3 py-3 font-bold">{r.name}</td>
-                  <td className="px-3 py-3" dir="ltr">{r.phone}</td>
-                  <td className="whitespace-nowrap px-3 py-3">{r.program}</td>
-                  <td className="whitespace-nowrap px-3 py-3">{r.city}</td>
-                  <td className="whitespace-nowrap px-3 py-3">{r.marketer}</td>
-                  <td className="whitespace-nowrap px-3 py-3" dir="ltr">{fmt(r.date)}</td>
-                  <td className="px-3 py-3"><span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${statusCls[r.status]}`}>{INTEREST_STATUS_LABEL[r.status]}</span></td>
-                </tr>
-              ))}
+              {visible.map((r, i) => {
+                const assigned = assignmentByInterest.get(r.id);
+                const internalName = assigned ? INTERNAL_MARKETERS.find((item) => item.id === assigned.assignedTo)?.name ?? "—" : "غير مسند";
+                return (
+                  <tr key={r.id} className="border-b border-admin-navy/5">
+                    <td className="px-3 py-3"><input type="checkbox" aria-label={`تحديد ${r.name}`} checked={selectedIds.has(r.id)} onChange={(event) => toggleOne(r.id, event.target.checked)} className="h-4 w-4 accent-[var(--admin-blue)]" /></td>
+                    <td className="px-3 py-3">{start + i + 1}</td>
+                    <td className="whitespace-nowrap px-3 py-3 font-bold">{r.name}</td>
+                    <td className="px-3 py-3" dir="ltr">{r.phone}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{r.program}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{r.city}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{r.marketer}</td>
+                    <td className="whitespace-nowrap px-3 py-3 font-bold text-admin-blue">{internalName}</td>
+                    <td className="whitespace-nowrap px-3 py-3" dir="ltr">{fmt(r.date)}</td>
+                    <td className="px-3 py-3"><span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${statusCls[r.status]}`}>{INTEREST_STATUS_LABEL[r.status]}</span></td>
+                  </tr>
+                );
+              })}
               {now && visible.length === 0 && (
-                <tr><td colSpan={8} className="px-3 py-10 text-center text-muted-foreground">لا توجد تسجيلات مطابقة</td></tr>
+                <tr><td colSpan={HEADERS.length + 1} className="px-3 py-10 text-center text-muted-foreground">لا توجد تسجيلات مطابقة</td></tr>
               )}
             </tbody>
           </table>
