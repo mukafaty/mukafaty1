@@ -9,7 +9,7 @@ import { signInWithGoogle } from "@/lib/googleAuth";
 import logoAsset from "@/assets/mukafaty-logo.png.asset.json";
 import workspaceImage from "@/assets/register-workspace.jpg";
 import { isDemoMode } from "@/lib/auth-mode";
-import { isAnyDemoEmail } from "@/lib/demo-auth";
+import { isDemoEmail } from "@/lib/demo-auth";
 import { unavailableDemoService } from "@/lib/use-unavailable-auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -62,7 +62,7 @@ export function LoginPageContent() {
     setChecking(true);
     try {
       const { registered } = isDemoMode()
-        ? { registered: isAnyDemoEmail(normalized) }
+        ? { registered: isDemoEmail(normalized) }
         : await checkEmail({ data: { email: normalized } });
       if (!registered) {
         setCheckError("missing");

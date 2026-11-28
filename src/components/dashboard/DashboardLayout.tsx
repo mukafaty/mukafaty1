@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, type ReactNode } from "react";
-import { useNavigate, Link, useRouterState } from "@tanstack/react-router";
+import { useNavigate, Link } from "@tanstack/react-router";
 import {
   Bell,
   ChevronDown,
@@ -18,7 +18,6 @@ import logoAsset from "@/assets/mukafaty-logo.png.asset.json";
 import avatarAsset from "@/assets/user-avatar.jpg.asset.json";
 import { DashboardSidebar } from "./DashboardSidebar";
 import { useMarketerSignOut } from "@/lib/use-marketer-signout";
-import { getDemoSession, isInternalDemoSession } from "@/lib/demo-auth";
 
 interface NotificationItem {
   id: string;
@@ -86,9 +85,6 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const notificationsRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const demoSession = getDemoSession();
-  const internalAccount = isInternalDemoSession(demoSession) ? demoSession : null;
 
   const unreadCount = notifications.filter((n) => n.unread).length;
 
@@ -124,12 +120,6 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     };
   }, [notificationsOpen, accountOpen]);
 
-  useEffect(() => {
-    if (internalAccount && pathname !== "/dashboard/clients") {
-      void navigate({ to: "/dashboard/clients", replace: true });
-    }
-  }, [internalAccount, navigate, pathname]);
-
   const openNotifications = () => {
     setNotificationsOpen(true);
     setAccountOpen(false);
@@ -153,16 +143,12 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     setNotificationsOpen(false);
   };
 
-  if (internalAccount && pathname !== "/dashboard/clients") {
-    return <div className="flex min-h-screen items-center justify-center bg-brand-soft/50 text-sm font-bold text-navy">جارٍ فتح صفحة عملائي...</div>;
-  }
-
   return (
     <div dir="rtl" lang="ar" className="min-h-screen overflow-x-hidden bg-brand-soft/50">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background">
         <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
-            to={internalAccount ? "/dashboard/clients" : "/dashboard"}
+            to="/dashboard"
             className="flex min-w-0 cursor-pointer items-center gap-3"
             aria-label="الصفحة الرئيسية للداشبورد"
           >
@@ -177,7 +163,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-3 sm:gap-5">
             {/* Notifications */}
-            <div className={internalAccount ? "hidden" : "relative"} ref={notificationsRef}>
+            <div className="relative" ref={notificationsRef}>
               <button
                 onClick={openNotifications}
                 className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-navy transition-colors hover:bg-brand-soft"
@@ -257,21 +243,21 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               <button
                 onClick={openAccount}
                 className="flex min-w-0 items-center gap-3"
-                aria-label={`حساب ${internalAccount?.name ?? "أحمد السبيعي"}`}
+                aria-label="حساب أحمد السبيعي"
                 aria-expanded={accountOpen}
                 aria-haspopup="true"
               >
                 <img
                   src={avatarAsset.url}
-                  alt={`صورة ${internalAccount?.name ?? "أحمد السبيعي"}`}
+                  alt="صورة أحمد السبيعي"
                   width={80}
                   height={80}
                   loading="lazy"
                   className="h-11 w-11 shrink-0 rounded-full border border-border object-cover"
                 />
                 <span className="hidden min-w-0 text-right leading-tight sm:block">
-                  <span className="block truncate text-sm font-bold text-navy">{internalAccount?.name ?? "أحمد السبيعي"}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{internalAccount?.accountType ?? "مسوق خارجي"}</span>
+                  <span className="block truncate text-sm font-bold text-navy">أحمد السبيعي</span>
+                  <span className="block truncate text-xs text-muted-foreground">مسوق خارجي</span>
                 </span>
                 <ChevronDown
                   size={18}
@@ -284,7 +270,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               {accountOpen && (
                 <div className="absolute right-0 top-full z-50 mt-3 w-60 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-background shadow-card animate-in fade-in slide-in-from-top-2 duration-200">
                   <div className="py-2">
-                    {(internalAccount ? [] : accountLinks).map((link, index) => {
+                    {accountLinks.map((link, index) => {
                       const Icon = link.icon;
                       const isLast = index === accountLinks.length - 1;
                       return (
@@ -344,7 +330,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             aria-hidden
           />
           <div className="absolute inset-y-0 right-0 w-[80%] max-w-xs p-3">
-            <DashboardSidebar internalOnly={internalAccount !== null} onNavigate={() => setMobileOpen(false)} />
+            <DashboardSidebar onNavigate={() => setMobileOpen(false)} />
           </div>
         </div>
       )}
@@ -352,7 +338,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       <div className="mx-auto flex max-w-[1600px] gap-5 px-4 py-5 sm:px-6 lg:px-8">
         <aside className="hidden w-[250px] shrink-0 lg:block">
           <div className="sticky top-[88px] h-[calc(100vh-108px)]">
-            <DashboardSidebar internalOnly={internalAccount !== null} />
+            <DashboardSidebar />
           </div>
         </aside>
         <main className="min-w-0 flex-1">{children}</main>

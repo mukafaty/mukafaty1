@@ -7,7 +7,7 @@ import workspaceImage from "@/assets/register-workspace.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { clearLoginEmail, loadLoginEmail } from "@/lib/loginFlow";
 import { isDemoMode } from "@/lib/auth-mode";
-import { isInternalDemoEmail, startDemoSession, startInternalDemoSession } from "@/lib/demo-auth";
+import { startDemoSession } from "@/lib/demo-auth";
 
 const EMPTY_MESSAGE = "الرجاء تعبئة هذا الحقل.";
 const WRONG_MESSAGE = "كلمة المرور غير صحيحة.";
@@ -44,17 +44,13 @@ export function LoginPasswordPageContent() {
     setSubmitting(true);
     try {
       if (isDemoMode()) {
-        const internalAccount = isInternalDemoEmail(email);
-        const started = internalAccount
-          ? startInternalDemoSession(email, password)
-          : startDemoSession(email, password);
-        if (!started) {
+        if (!startDemoSession(email, password)) {
           setError(WRONG_MESSAGE);
           setSubmitting(false);
           return;
         }
         clearLoginEmail();
-        navigate({ to: internalAccount ? "/dashboard/clients" : "/dashboard", replace: true });
+        navigate({ to: "/dashboard", replace: true });
         return;
       }
       const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });

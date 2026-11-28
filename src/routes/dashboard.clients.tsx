@@ -14,8 +14,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { CountUp } from "@/components/dashboard/CountUp";
-import { InternalDashboardClients } from "@/components/internal-marketers/InternalDashboardClients";
-import { getDemoSession, isInternalDemoSession } from "@/lib/demo-auth";
 
 export const Route = createFileRoute("/dashboard/clients")({
   head: () => ({
@@ -380,8 +378,6 @@ function Select({
 }
 
 function ClientsPage() {
-  const session = getDemoSession();
-  if (isInternalDemoSession(session)) return <InternalDashboardClients marketerId={session.marketerId} />;
   return <ExternalClientsPage />;
 }
 
