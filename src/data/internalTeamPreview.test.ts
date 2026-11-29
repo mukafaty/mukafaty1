@@ -44,3 +44,9 @@ describe("internal team visual preview", () => {
     assert.equal(filterPreviewClients(PREVIEW_CLIENTS, { ...all, query: "اسم غير موجود" }).length, 0);
   });
 });
+
+test("marketer filter keeps only that marketer's clients", () => {
+  const out = filterPreviewClients(PREVIEW_CLIENTS, { query: "", marketer: "ahmed", status: "all", city: "all", period: "all" });
+  assert.equal(out.length, 15);
+  assert.ok(out.every((c) => c.marketerId === "ahmed"));
+});

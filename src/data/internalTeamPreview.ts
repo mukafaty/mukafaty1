@@ -9,7 +9,7 @@ export type PreviewClient = {
   referredAt: string;
   status: PreviewStatus;
 };
-export type PreviewFilters = { query: string; status: string; city: string; period: PreviewPeriod };
+export type PreviewFilters = { query: string; marketer?: string; status: string; city: string; period: PreviewPeriod };
 
 // A stable mock snapshot keeps SSR, filters and tests on the same calendar day.
 export const PREVIEW_DATE = "2026-11-29";
@@ -60,6 +60,7 @@ export function filterPreviewClients(clients: readonly PreviewClient[], filters:
   const today = Date.parse(`${referenceDate}T00:00:00Z`);
   return clients.filter((client) => {
     if (query && !client.name.includes(query)) return false;
+    if (filters.marketer && filters.marketer !== "all" && client.marketerId !== filters.marketer) return false;
     if (filters.status !== "all" && client.status !== filters.status) return false;
     if (filters.city !== "all" && client.city !== filters.city) return false;
     if (filters.period !== "all") {
