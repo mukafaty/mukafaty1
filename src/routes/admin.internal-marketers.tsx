@@ -1,5 +1,17 @@
+import { Fragment, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Eye, UsersRound } from "lucide-react";
+import { Calendar, ChevronDown, ChevronUp, Eye, Filter, MapPin, Search, UsersRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  PREVIEW_CITIES,
+  PREVIEW_CLIENTS,
+  PREVIEW_STATUS_LABELS,
+  PREVIEW_TEAM,
+  filterPreviewClients,
+  previewClientStats,
+  type PreviewFilters,
+  type PreviewPeriod,
+} from "@/data/internalTeamPreview";
 
 export const Route = createFileRoute("/admin/internal-marketers")({
   head: () => ({
@@ -16,103 +28,141 @@ export const Route = createFileRoute("/admin/internal-marketers")({
   component: InternalMarketersPage,
 });
 
-const card = "rounded-2xl border border-admin-navy/5 bg-card shadow-[0_2px_10px_-4px_rgb(15_30_70/0.12)]";
-
-const TEAM_HEADERS = ["المسوق", "إجمالي العملاء", "جاري المعالجة", "لا يرغب", "تم التسجيل", "الإجراء"];
-
-/** Fixed demo numbers for the visual review only — no accounts, no database. */
-const TEAM_ROWS = [
-  { name: "ماجد المظلوم", total: 12, processing: 5, uninterested: 3, registered: 4 },
-  { name: "عبدالرحمن الزهارنة", total: 9, processing: 4, uninterested: 2, registered: 3 },
-  { name: "أحمد يوسف", total: 15, processing: 6, uninterested: 3, registered: 6 },
-  { name: "سرمد خالد", total: 7, processing: 2, uninterested: 3, registered: 2 },
-  { name: "أنس المظلوم", total: 11, processing: 4, uninterested: 2, registered: 5 },
-];
-
-const CLIENT_HEADERS = ["اسم العميل", "البرنامج التدريبي", "الحالة"];
-
-const EXAMPLE_CLIENTS = [
-  { name: "فادي حسن المالكي", program: "دبلوم إدارة الموارد البشرية", status: "processing" },
-  { name: "سلطان أحمد البقمي", program: "دبلوم الأمن السيبراني", status: "uninterested" },
-  { name: "خالد ناصر العتيبي", program: "دبلوم التسويق الرقمي", status: "registered" },
-] as const;
-
-const STATUS_LABEL = {
-  processing: "جاري المعالجة",
-  uninterested: "لا يرغب",
-  registered: "تم التسجيل",
-} as const;
-
 const STATUS_TONE = {
-  processing: "bg-admin-amber/15 text-admin-amber",
-  uninterested: "bg-admin-red/10 text-admin-red",
-  registered: "bg-admin-green/10 text-admin-green",
+  processing: "bg-admin-blue/10 text-admin-blue ring-1 ring-admin-blue/15",
+  uninterested: "bg-destructive/10 text-destructive ring-1 ring-destructive/20",
+  registered: "bg-admin-green/10 text-admin-green ring-1 ring-admin-green/20",
 } as const;
+
+const selectClass = "h-12 w-full cursor-pointer appearance-none rounded-2xl border border-border bg-card pr-10 pl-10 text-sm font-bold text-navy outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/15";
+
+function SelectFilter({ label, icon: Icon, value, onChange, options }: { label: string; icon: typeof Filter; value: string; onChange: (value: string) => void; options: { value: string; label: string }[] }) {
+  return (
+    <div className="relative min-w-0">
+      <Icon size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-brand" />
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+        {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+      <ChevronDown size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+    </div>
+  );
+}
+
+function formatDate(date: string) {
+  const [year, month, day] = date.split("-");
+  return `${day}-${month}-${year}`;
+}
 
 function InternalMarketersPage() {
+  const [filters, setFilters] = useState<PreviewFilters>({ query: "", status: "all", city: "all", period: "all" });
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const clients = useMemo(() => filterPreviewClients(PREVIEW_CLIENTS, filters), [filters]);
+  const update = (patch: Partial<PreviewFilters>) => setFilters((current) => ({ ...current, ...patch }));
+
   return (
     <div className="space-y-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-extrabold md:text-3xl">
           <UsersRound className="text-admin-blue" size={28} /> المسوقون (داخلي)
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">متابعة فريق المتابعة الداخلي والعملاء المسندين إلى كل مسوق</p>
+        <p className="mt-1 text-sm text-muted-foreground">متابعة فريق التسويق الداخلي والعملاء المسندين لكل مسوق</p>
       </div>
 
-      <section className={`${card} min-w-0 p-4 md:p-5`}>
-        <h2 className="mb-4 text-lg font-extrabold">فريق المسوقين الداخليين</h2>
-        <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[850px] text-right text-sm">
-            <thead>
-              <tr className="bg-admin-canvas text-admin-navy">
-                {TEAM_HEADERS.map((header) => <th key={header} className="whitespace-nowrap px-4 py-3 font-bold">{header}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {TEAM_ROWS.map((row) => (
-                <tr key={row.name} className="border-b border-admin-navy/5 last:border-0">
-                  <td className="whitespace-nowrap px-4 py-4 font-bold">{row.name}</td>
-                  <td className="px-4 py-4 font-bold">{row.total}</td>
-                  <td className="px-4 py-4">{row.processing}</td>
-                  <td className="px-4 py-4">{row.uninterested}</td>
-                  <td className="px-4 py-4">{row.registered}</td>
-                  <td className="px-4 py-4">
-                    <button
-                      type="button"
-                      aria-label={`عرض عملاء ${row.name}`}
-                      className="inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-admin-blue px-4 text-xs font-bold text-primary-foreground hover:bg-admin-navy"
-                    >
-                      <Eye size={16} /> عرض العملاء
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section className="min-w-0 rounded-3xl border border-border bg-card p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))]">
+          <div className="relative min-w-0">
+            <Search size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-brand" />
+            <input
+              value={filters.query}
+              onChange={(e) => update({ query: e.target.value })}
+              placeholder="البحث عن عميل..."
+              aria-label="البحث عن عميل"
+              className="h-12 w-full rounded-2xl border border-border bg-card pr-10 pl-4 text-sm font-bold text-navy outline-none placeholder:text-muted-foreground focus:border-brand focus:ring-2 focus:ring-brand/15"
+            />
+          </div>
+          <SelectFilter label="الحالة" icon={Filter} value={filters.status} onChange={(status) => update({ status })} options={[{ value: "all", label: "كل الحالات" }, ...Object.entries(PREVIEW_STATUS_LABELS).map(([value, label]) => ({ value, label }))]} />
+          <SelectFilter label="المدينة" icon={MapPin} value={filters.city} onChange={(city) => update({ city })} options={[{ value: "all", label: "كل المدن" }, ...PREVIEW_CITIES.map((city) => ({ value: city, label: city }))]} />
+          <SelectFilter label="الفترة" icon={Calendar} value={filters.period} onChange={(period) => update({ period: period as PreviewPeriod })} options={[{ value: "all", label: "كل الفترات" }, { value: "7", label: "آخر 7 أيام" }, { value: "30", label: "آخر 30 يومًا" }, { value: "90", label: "آخر 90 يومًا" }]} />
         </div>
-      </section>
 
-      <section className={`${card} min-w-0 p-4 md:p-5`}>
-        <h2 className="mb-4 text-lg font-extrabold">عملاء أحمد يوسف — مثال توضيحي</h2>
-        <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[620px] text-right text-sm">
+        <div className="mt-5 max-w-full overflow-x-auto">
+          <table className="w-full min-w-[900px] border-collapse overflow-hidden rounded-2xl text-right">
             <thead>
-              <tr className="bg-admin-canvas text-admin-navy">
-                {CLIENT_HEADERS.map((header) => <th key={header} className="whitespace-nowrap px-4 py-3 font-bold">{header}</th>)}
+              <tr className="bg-navy-deep text-primary-foreground">
+                {["المسوق", "إجمالي العملاء", "جاري المعالجة", "لا يرغب", "تم التسجيل", "الإجراء"].map((header) => (
+                  <th key={header} className="whitespace-nowrap px-4 py-3.5 text-sm font-bold">{header}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {EXAMPLE_CLIENTS.map((client) => (
-                <tr key={client.name} className="border-b border-admin-navy/5 last:border-0">
-                  <td className="whitespace-nowrap px-4 py-4 font-bold">{client.name}</td>
-                  <td className="whitespace-nowrap px-4 py-4">{client.program}</td>
-                  <td className="px-4 py-4">
-                    <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${STATUS_TONE[client.status]}`}>
-                      {STATUS_LABEL[client.status]}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {PREVIEW_TEAM.map((marketer, index) => {
+                const own = clients.filter((client) => client.marketerId === marketer.id);
+                const stats = previewClientStats(own);
+                const isOpen = expandedId === marketer.id;
+                const panelId = `internal-clients-${marketer.id}`;
+                return (
+                  <Fragment key={marketer.id}>
+                    <tr className={isOpen ? "bg-balance-detail" : index % 2 ? "bg-brand-soft/70" : "bg-card"}>
+                      <td className="whitespace-nowrap px-4 py-3 text-sm font-extrabold text-navy">{marketer.name}</td>
+                      <td className="px-4 py-3 text-sm font-bold text-navy">{stats.total}</td>
+                      <td className="px-4 py-3 text-sm font-bold text-navy">{stats.processing}</td>
+                      <td className="px-4 py-3 text-sm font-bold text-navy">{stats.uninterested}</td>
+                      <td className="px-4 py-3 text-sm font-bold text-navy">{stats.registered}</td>
+                      <td className="px-4 py-3">
+                        <Button
+                          type="button"
+                          onClick={() => setExpandedId(isOpen ? null : marketer.id)}
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          className="inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-admin-blue px-4 text-xs font-bold text-primary-foreground transition-colors hover:bg-admin-navy"
+                        >
+                          {isOpen ? <ChevronUp size={16} /> : <Eye size={16} />}
+                          {isOpen ? "إخفاء العملاء" : "عرض العملاء"}
+                          {!isOpen && <ChevronDown size={14} />}
+                        </Button>
+                      </td>
+                    </tr>
+                      <tr className="bg-balance-detail">
+                        <td colSpan={6} className="p-0">
+                          <div id={panelId} aria-hidden={!isOpen} inert={!isOpen} className={`grid transition-[grid-template-rows] duration-300 motion-reduce:transition-none ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                          <div className="min-h-0 overflow-hidden">
+                          <div className="px-3 pb-4 sm:px-5">
+                          <div className="overflow-hidden rounded-2xl border-4 border-card bg-balance-payments-row">
+                            <table className="w-full min-w-[760px] border-collapse text-right">
+                              <thead>
+                                <tr className="bg-balance-payments-head text-navy">
+                                  {["الرقم", "اسم العميل", "البرنامج التدريبي", "المدينة", "تاريخ الإحالة", "حالة التسجيل"].map((header) => (
+                                    <th key={header} className="border-l border-balance-payments-divider px-4 py-2.5 text-sm font-bold last:border-l-0">{header}</th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {own.map((client, row) => (
+                                  <tr key={client.id} className="border-t border-balance-payments-divider">
+                                    <td className="border-l border-balance-payments-divider px-4 py-2.5 text-sm font-bold text-navy">{row + 1}</td>
+                                    <td className="whitespace-nowrap border-l border-balance-payments-divider px-4 py-2.5 text-sm font-bold text-navy">{client.name}</td>
+                                    <td className="whitespace-nowrap border-l border-balance-payments-divider px-4 py-2.5 text-sm text-navy">{client.program}</td>
+                                    <td className="border-l border-balance-payments-divider px-4 py-2.5 text-sm text-navy">{client.city}</td>
+                                    <td className="border-l border-balance-payments-divider px-4 py-2.5 text-sm text-navy">{formatDate(client.referredAt)}</td>
+                                    <td className="px-4 py-2.5">
+                                      <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${STATUS_TONE[client.status]}`}>{PREVIEW_STATUS_LABELS[client.status]}</span>
+                                    </td>
+                                  </tr>
+                                ))}
+                                {own.length === 0 && (
+                                  <tr><td colSpan={6} className="px-4 py-6 text-center text-sm font-bold text-navy">لا يوجد عملاء مطابقون للفلاتر المحددة</td></tr>
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                          </div>
+                          </div>
+                          </div>
+                        </td>
+                      </tr>
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
