@@ -2,7 +2,9 @@ import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
 import { AVAILABLE_BALANCE, CLICK_RECORDS, LATEST_REFERRALS, PERIOD_OPTIONS, getDashboardStats, inPeriod, periodStart } from "./dashboardActivity";
 
+// On the first day, move to the next day so month, week and today have distinct activity.
 const activityNow = new Date(Math.max(...CLICK_RECORDS.map((record) => +new Date(record.date))) + 1);
+if (activityNow.getUTCDate() === 1) activityNow.setUTCDate(2);
 
 describe("homepage sample data", () => {
   test("total rewards are 8290 with no fractional amount", () => {

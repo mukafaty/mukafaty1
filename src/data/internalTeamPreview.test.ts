@@ -37,6 +37,13 @@ describe("internal team visual preview", () => {
     });
   }
 
+  test("search also matches a mock phone number when one exists", () => {
+    const source = PREVIEW_CLIENTS.find((client) => client.marketerId === "majed")!;
+    const withPhone = { ...source, phone: "0501234567" };
+    const rows = filterPreviewClients([withPhone], { ...all, marketer: "majed", query: "0501234567" });
+    assert.deepEqual(rows.map((client) => client.id), [source.id]);
+  });
+
   test("status, city and period filters all apply", () => {
     const rows = filterPreviewClients(PREVIEW_CLIENTS, { ...all, status: "registered", city: "جدة", period: "30" });
     assert.ok(rows.length > 0);

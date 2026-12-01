@@ -4,6 +4,7 @@ export type PreviewClient = {
   id: string;
   marketerId: string;
   name: string;
+  phone?: string;
   program: string;
   city: string;
   referredAt: string;
@@ -59,7 +60,7 @@ export function filterPreviewClients(clients: readonly PreviewClient[], filters:
   const query = filters.query.trim();
   const today = Date.parse(`${referenceDate}T00:00:00Z`);
   return clients.filter((client) => {
-    if (query && !client.name.includes(query)) return false;
+    if (query && !client.name.includes(query) && !(client.phone ?? "").includes(query)) return false;
     if (filters.marketer && filters.marketer !== "all" && client.marketerId !== filters.marketer) return false;
     if (filters.status !== "all" && client.status !== filters.status) return false;
     if (filters.city !== "all" && client.city !== filters.city) return false;

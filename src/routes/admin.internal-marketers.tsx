@@ -4,7 +4,6 @@ import { Calendar, ChevronDown, ChevronUp, Eye, FileSpreadsheet, Filter, MapPin,
 import { Button } from "@/components/ui/button";
 import {
   PREVIEW_CITIES,
-  PREVIEW_CLIENTS,
   PREVIEW_STATUS_LABELS,
   PREVIEW_TEAM,
   filterPreviewClients,
@@ -12,6 +11,7 @@ import {
   type PreviewFilters,
   type PreviewPeriod,
 } from "@/data/internalTeamPreview";
+import { usePreviewClients } from "@/data/internalTeamPreviewStore";
 
 export const Route = createFileRoute("/admin/internal-marketers")({
   head: () => ({
@@ -56,7 +56,8 @@ function formatDate(date: string) {
 function InternalMarketersPage() {
   const [filters, setFilters] = useState<PreviewFilters>({ query: "", marketer: "all", status: "all", city: "all", period: "all" });
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const clients = useMemo(() => filterPreviewClients(PREVIEW_CLIENTS, filters), [filters]);
+  const { clients: allClients } = usePreviewClients();
+  const clients = useMemo(() => filterPreviewClients(allClients, filters), [allClients, filters]);
   const visibleTeam = filters.marketer && filters.marketer !== "all" ? PREVIEW_TEAM.filter((m) => m.id === filters.marketer) : PREVIEW_TEAM;
   const [exporting, setExporting] = useState(false);
   const exportExcel = async () => {

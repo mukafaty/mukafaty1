@@ -40,6 +40,7 @@ import { Route as DashboardProShareRouteImport } from './routes/dashboard.pro-sh
 import { Route as DashboardQuickShareRouteImport } from './routes/dashboard.quick-share'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
 import { Route as DashboardTopRouteImport } from './routes/dashboard.top'
+import { Route as InternalMarketerClientsRouteImport } from './routes/internal-marketer.clients'
 import { Route as LoginPasswordRouteImport } from './routes/login_.password'
 import { Route as RShortCodeRouteImport } from './routes/r.$shortCode'
 import { Route as AdminAdsNewRouteImport } from './routes/admin.ads_.new'
@@ -201,6 +202,11 @@ const DashboardTopRoute = DashboardTopRouteImport.update({
   path: '/top',
   getParentRoute: () => DashboardRoute,
 } as any)
+const InternalMarketerClientsRoute = InternalMarketerClientsRouteImport.update({
+  id: '/internal-marketer/clients',
+  path: '/internal-marketer/clients',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginPasswordRoute = LoginPasswordRouteImport.update({
   id: '/login_/password',
   path: '/login/password',
@@ -259,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/quick-share': typeof DashboardQuickShareRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/top': typeof DashboardTopRoute
+  '/internal-marketer/clients': typeof InternalMarketerClientsRoute
   '/login/password': typeof LoginPasswordRoute
   '/r/$shortCode': typeof RShortCodeRoute
   '/admin/': typeof AdminIndexRoute
@@ -295,6 +302,7 @@ export interface FileRoutesByTo {
   '/dashboard/quick-share': typeof DashboardQuickShareRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/top': typeof DashboardTopRoute
+  '/internal-marketer/clients': typeof InternalMarketerClientsRoute
   '/login/password': typeof LoginPasswordRoute
   '/r/$shortCode': typeof RShortCodeRoute
   '/admin': typeof AdminIndexRoute
@@ -334,6 +342,7 @@ export interface FileRoutesById {
   '/dashboard/quick-share': typeof DashboardQuickShareRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/top': typeof DashboardTopRoute
+  '/internal-marketer/clients': typeof InternalMarketerClientsRoute
   '/login_/password': typeof LoginPasswordRoute
   '/r/$shortCode': typeof RShortCodeRoute
   '/admin/': typeof AdminIndexRoute
@@ -374,6 +383,7 @@ export interface FileRouteTypes {
     | '/dashboard/quick-share'
     | '/dashboard/settings'
     | '/dashboard/top'
+    | '/internal-marketer/clients'
     | '/login/password'
     | '/r/$shortCode'
     | '/admin/'
@@ -410,6 +420,7 @@ export interface FileRouteTypes {
     | '/dashboard/quick-share'
     | '/dashboard/settings'
     | '/dashboard/top'
+    | '/internal-marketer/clients'
     | '/login/password'
     | '/r/$shortCode'
     | '/admin'
@@ -448,6 +459,7 @@ export interface FileRouteTypes {
     | '/dashboard/quick-share'
     | '/dashboard/settings'
     | '/dashboard/top'
+    | '/internal-marketer/clients'
     | '/login_/password'
     | '/r/$shortCode'
     | '/admin/'
@@ -472,6 +484,7 @@ export interface RootRouteChildren {
   SupportLoginRoute: typeof SupportLoginRoute
   AdPreviewHrDiplomaRoute: typeof AdPreviewHrDiplomaRoute
   AdSlugRoute: typeof AdSlugRoute
+  InternalMarketerClientsRoute: typeof InternalMarketerClientsRoute
   LoginPasswordRoute: typeof LoginPasswordRoute
   RShortCodeRoute: typeof RShortCodeRoute
 }
@@ -695,6 +708,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardTopRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/internal-marketer/clients': {
+      id: '/internal-marketer/clients'
+      path: '/internal-marketer/clients'
+      fullPath: '/internal-marketer/clients'
+      preLoaderRoute: typeof InternalMarketerClientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login_/password': {
       id: '/login_/password'
       path: '/login/password'
@@ -806,6 +826,7 @@ const rootRouteChildren: RootRouteChildren = {
   SupportLoginRoute: SupportLoginRoute,
   AdPreviewHrDiplomaRoute: AdPreviewHrDiplomaRoute,
   AdSlugRoute: AdSlugRoute,
+  InternalMarketerClientsRoute: InternalMarketerClientsRoute,
   LoginPasswordRoute: LoginPasswordRoute,
   RShortCodeRoute: RShortCodeRoute,
 }

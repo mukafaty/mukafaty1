@@ -33,7 +33,7 @@ export function hasSiteAccess() {
   }
 }
 
-function grantSiteAccess() {
+export function grantSiteAccess() {
   try {
     window.sessionStorage.setItem(SITE_ACCESS_KEY, "granted");
   } catch {
