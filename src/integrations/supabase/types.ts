@@ -19,6 +19,7 @@ export type Database = {
           id: boolean
           last_number: number
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           last_number?: number
@@ -39,6 +40,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string
@@ -70,6 +72,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ad_slug: string
           created_at?: string
@@ -99,7 +102,7 @@ export type Database = {
     Functions: {
       email_is_registered: { Args: { _email: string }; Returns: boolean }
       get_or_create_short_link: { Args: { _ad_slug: string }; Returns: string }
-      next_member_number: { Args: never; Returns: string }
+      next_member_number: { Args: Record<PropertyKey, never>; Returns: string }
       resolve_short_link: { Args: { _code: string }; Returns: string }
     }
     Enums: {
