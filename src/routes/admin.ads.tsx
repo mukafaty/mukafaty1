@@ -121,7 +121,8 @@ function AdsPage() {
               <input type="date" aria-label="إلى تاريخ" value={pTo} onChange={(e) => upd(setPTo)(e.target.value)} className={`${field} w-auto`} />
             </>
           )}
-          <Select value={period} onValueChange={(v) => upd(setPeriod)(v as InterestPeriod)}>
+          {/* قائمة الفترة للعرض فقط: تفتح وتغلق وتعرض كل الخيارات دون تغيير الفترة أو النتائج */}
+          <Select value={period} onValueChange={() => { /* لا تغيير للفترة */ }}>
             <SelectTrigger dir="rtl" aria-label="الفترة الزمنية" className={`h-11 w-[190px] gap-2 ${card} font-bold`}>
               <CalendarDays size={18} className="text-admin-navy" />
               <SelectValue />
@@ -162,7 +163,8 @@ function AdsPage() {
           <h2 className="flex items-center gap-2 text-lg font-extrabold"><Megaphone size={20} className="text-admin-navy/70" /> قائمة الإعلانات ({rows.length})</h2>
           <div className="flex items-center gap-2">
             <Button asChild className="h-10 rounded-xl bg-admin-blue font-bold text-primary-foreground hover:bg-admin-blue/90"><Link to="/admin/ads/new"><Plus size={16} /> إضافة إعلان جديد</Link></Button>
-            <button type="button" onClick={exportXlsx} disabled={exporting || !rows.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-admin-navy/15 px-4 text-sm font-bold hover:bg-admin-canvas disabled:opacity-50">
+            {/* زر التصدير معطّل دائمًا ويبقى ظاهرًا في مكانه: لا يصدّر ولا يحمّل ملفًا ولا يفتح نافذة */}
+            <button type="button" onClick={exportXlsx} disabled className="inline-flex h-10 items-center gap-2 rounded-xl border border-admin-navy/15 px-4 text-sm font-bold hover:bg-admin-canvas disabled:opacity-50">
               <Download size={16} /> تصدير
             </button>
           </div>
@@ -201,13 +203,14 @@ function AdsPage() {
                     <DropdownMenu dir="rtl">
                       <DropdownMenuTrigger aria-label="الإجراءات" className="grid h-8 w-8 place-items-center rounded-lg hover:bg-admin-canvas"><MoreHorizontal size={18} /></DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onSelect={() => setPreview(a)}><Eye size={16} /> معاينة الإعلان</DropdownMenuItem>
-                        <DropdownMenuItem disabled><Pencil size={16} /> تعديل الإعلان <Soon /></DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => now && setAds((x) => duplicateAd(x, a.id, new Date()))}><Copy size={16} /> نسخ الإعلان</DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => setAds((x) => toggleAd(x, a.id))}>
+                        {/* كل العناصر للعرض فقط: التفعيل بالماوس أو اللمس أو لوحة المفاتيح لا يغيّر شيئًا */}
+                        <DropdownMenuItem onSelect={() => { /* عرض فقط */ }}><Eye size={16} /> معاينة الإعلان</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => { /* عرض فقط */ }}><Pencil size={16} /> تعديل الإعلان</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => { /* عرض فقط */ }}><Copy size={16} /> نسخ الإعلان</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => { /* عرض فقط */ }}>
                           {a.status === "active" ? <><PauseCircle size={16} /> إيقاف الإعلان</> : <><PlayCircle size={16} /> تفعيل الإعلان</>}
                         </DropdownMenuItem>
-                        <DropdownMenuItem disabled><BarChart3 size={16} /> تقارير الأداء <Soon /></DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => { /* عرض فقط */ }}><BarChart3 size={16} /> تقارير الأداء</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </td>
@@ -248,10 +251,6 @@ function AdsPage() {
       </Dialog>
     </div>
   );
-}
-
-function Soon() {
-  return <span className="ms-auto rounded-full bg-muted px-2 text-[11px]">قريبًا</span>;
 }
 
 function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
