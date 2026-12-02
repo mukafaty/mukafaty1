@@ -1,6 +1,6 @@
 import type { InterestRecord } from "./adminInterests";
 
-export const INTERNAL_MARKETER_IDS = ["majed", "abdulrahman", "ahmed", "sarmad", "anas"] as const;
+export const INTERNAL_MARKETER_IDS = ["majed", "abdulrahman", "abdulkarim", "mohammed", "adel", "sarmad", "ahmed", "anas", "aysar", "abdulsalam"] as const;
 export type InternalMarketerId = (typeof INTERNAL_MARKETER_IDS)[number];
 
 export const INTERNAL_MARKETERS = [
@@ -10,6 +10,20 @@ export const INTERNAL_MARKETERS = [
   { id: "sarmad", name: "سرمد خالد", email: "sarmad@demo.com" },
   { id: "anas", name: "أنس المظلوم", email: "anas@demo.com" },
 ] as const satisfies readonly { id: InternalMarketerId; name: string; email: string }[];
+
+/** Assignment dropdown options on /admin/interests, in the requested order. */
+export const INTERNAL_ASSIGNMENT_MARKETERS = [
+  { id: "majed", name: "ماجد المظلوم" },
+  { id: "abdulrahman", name: "عبدالرحمن الزهارنة" },
+  { id: "abdulkarim", name: "عبدالكريم الريمي" },
+  { id: "mohammed", name: "محمد الزهارنة" },
+  { id: "adel", name: "عادل الشبراوي" },
+  { id: "sarmad", name: "سرمد خالد" },
+  { id: "ahmed", name: "أحمد يوسف" },
+  { id: "anas", name: "أنس المظلوم" },
+  { id: "aysar", name: "أيسر وكيل" },
+  { id: "abdulsalam", name: "عبدالسلام بن سويلم" },
+] as const satisfies readonly { id: InternalMarketerId; name: string }[];
 
 export type InternalMarketer = (typeof INTERNAL_MARKETERS)[number];
 

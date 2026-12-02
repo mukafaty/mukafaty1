@@ -10,7 +10,7 @@ import {
   buildInterestRecords, filterByRange, interestStats, periodRange,
   type InterestPeriod, type InterestRecord,
 } from "@/data/adminInterests";
-import { INTERNAL_MARKETERS, type InternalClient, type InternalMarketerId } from "@/data/internalMarketers";
+import { INTERNAL_ASSIGNMENT_MARKETERS as INTERNAL_MARKETERS, type InternalClient, type InternalMarketerId } from "@/data/internalMarketers";
 import { useInternalClients } from "@/data/internalMarketersStore";
 
 export const Route = createFileRoute("/admin/interests")({
