@@ -158,7 +158,8 @@ function InterestsPage() {
               <input type="date" aria-label="إلى تاريخ" value={pTo} onChange={(e) => upd(setPTo)(e.target.value)} className={`${field} w-auto`} />
             </>
           )}
-          <Select value={period} onValueChange={(v) => upd(setPeriod)(v as InterestPeriod)}>
+          {/* فترة العرض مقفلة مؤقتًا: القائمة تُفتح وتُغلق وتُعرض خياراتها فقط، والاختيار لا يغيّر الفترة ولا يفلتر النتائج ولا يفتح منتقي التاريخ المخصص */}
+          <Select value={period} onValueChange={() => { /* خيارات للعرض فقط */ }}>
             <SelectTrigger dir="rtl" className={`h-11 w-[190px] gap-2 ${card} font-bold`}>
               <CalendarDays size={18} className="text-admin-navy" />
               <SelectValue />
@@ -203,7 +204,8 @@ function InterestsPage() {
       <div className={`${card} min-w-0 p-4 md:p-5`}>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="flex items-center gap-2 text-lg font-extrabold"><Users size={20} className="text-admin-navy/70" /> قائمة تسجيلات الاهتمام</h2>
-          <button type="button" onClick={exportXlsx} disabled={exporting || !rows.length} className="inline-flex h-10 items-center gap-2 rounded-xl border border-admin-navy/15 px-4 text-sm font-bold hover:bg-admin-canvas disabled:opacity-50">
+          {/* زر التصدير معطّل مؤقتًا ويبقى ظاهرًا في مكانه: لا يبدأ تصديرًا ولا يحمّل ملفًا ولا يفتح نافذة */}
+          <button type="button" onClick={exportXlsx} disabled className="inline-flex h-10 items-center gap-2 rounded-xl border border-admin-navy/15 px-4 text-sm font-bold hover:bg-admin-canvas disabled:opacity-50">
             <Download size={16} /> تصدير
           </button>
         </div>
