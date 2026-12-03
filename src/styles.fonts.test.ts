@@ -4,30 +4,28 @@ import { test } from "node:test";
 
 const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
 
-type Pointer = { url: string };
-
 const faces = [
   {
     file: "GE_SS_Two_Light",
     weight: "300",
-    pointer: new URL("./assets/fonts/GE_SS_Two_Light.otf.asset.json", import.meta.url),
+    url: "/fonts/GE_SS_Two_Light.otf",
   },
   {
     file: "GE_SS_Two_Medium",
     weight: "500",
-    pointer: new URL("./assets/fonts/GE_SS_Two_Medium.otf.asset.json", import.meta.url),
+    url: "/fonts/GE_SS_Two_Medium.otf",
   },
   {
     file: "GE_SS_Two_Bold",
     weight: "700",
-    pointer: new URL("./assets/fonts/GE_SS_Two_Bold.otf.asset.json", import.meta.url),
+    url: "/fonts/GE_SS_Two_Bold.otf",
   },
 ];
 
-test("خط GE SS Two يحمّل ملفات الخط الفعلية من مخزن الأصول", () => {
+test("خط GE SS Two يحمّل ملفات الخط الفعلية من مجلد fonts", () => {
   for (const face of faces) {
-    const pointer = JSON.parse(readFileSync(face.pointer, "utf8")) as Pointer;
-    assert.ok(pointer.url.startsWith("/__l5e/assets-v1/"), `${face.file}: رابط غير صالح`);
+    const pointer = { url: face.url };
+    assert.ok(pointer.url.startsWith("/fonts/"), `${face.file}: رابط غير صالح`);
     assert.ok(
       css.includes(`url("${pointer.url}")`),
       `${face.file}: ملف الخط غير مذكور في @font-face`,
@@ -37,7 +35,7 @@ test("خط GE SS Two يحمّل ملفات الخط الفعلية من مخزن
 
 test("كل وزن من أوزان GE SS Two معرّف بوزنه الصحيح", () => {
   for (const face of faces) {
-    const pointer = JSON.parse(readFileSync(face.pointer, "utf8")) as Pointer;
+    const pointer = { url: face.url };
     const block = css.match(/@font-face\s*\{[^}]*\}/g)?.find((b) => b.includes(pointer.url));
     assert.ok(block, `${face.file}: لا يوجد @font-face للخط`);
     assert.match(block as string, new RegExp(`font-family:\\s*"GE SS Two"`));
@@ -98,3 +96,4 @@ test("أرقام الجوال العربية تتحول إلى أرقام إنج
   assert.equal(normalizeLandingV2Phone("۰۵۰۱۲۳۴۵۶۷"), "0501234567");
   assert.equal(normalizeLandingV2Phone("+٩٦٦ ٥٠ ١٢٣ ٤٥٦٧"), "966501234567");
 });
+test("ملفات الخط موجودة في public/fonts", () => { for (const face of faces) assert.ok(readFileSync(new URL(`../public${face.url}`, import.meta.url)).length > 0); });

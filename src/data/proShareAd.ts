@@ -8,8 +8,8 @@ const proMainAdImageAsset = { url: "/images/hr-ad2-pro.jpg" } as const;
 const portraitAdAsset = { url: "/images/ad-portrait.jpg" } as const;
 const squareAdAsset = { url: "/images/landing/HR-diploma-1to1.png" } as const;
 const wideAdAsset = { url: "/images/ad-square.png" } as const;
-import hrDiplomaVideoAsset from "@/assets/vid-hr-diploma.mp4.asset.json";
-import hrDiplomaVideoPreviewAsset from "@/assets/vid-hr-diploma-preview.webm.asset.json";
+const HR_DIPLOMA_VIDEO_URL = "/videos/vid-hr-diploma.mp4";
+const HR_DIPLOMA_VIDEO_PREVIEW_URL = "/videos/vid-hr-diploma-preview.webm";
 
 export interface ProShareData {
   programName: string;
@@ -154,8 +154,8 @@ export const videoDownloads: VideoDownload[] = [
     aspectRatio: "16:9",
     description: "مناسب لجميع المنصات",
     previewImage: portraitAdAsset.url,
-    previewVideoUrl: hrDiplomaVideoPreviewAsset.url,
-    fileUrl: hrDiplomaVideoAsset.url,
+    previewVideoUrl: HR_DIPLOMA_VIDEO_PREVIEW_URL,
+    fileUrl: HR_DIPLOMA_VIDEO_URL,
   },
   {
     id: "video-public",
@@ -166,8 +166,8 @@ export const videoDownloads: VideoDownload[] = [
     aspectRatio: "9:16",
     description: "مقطع تعريفي عن برامج إدارة الموارد البشرية",
     previewImage: mainAdImageAsset.url,
-    previewVideoUrl: hrDiplomaVideoPreviewAsset.url,
-    fileUrl: hrDiplomaVideoAsset.url,
+    previewVideoUrl: HR_DIPLOMA_VIDEO_PREVIEW_URL,
+    fileUrl: HR_DIPLOMA_VIDEO_URL,
   },
 ];
 
@@ -216,7 +216,7 @@ export const proShareContent: ProShareContent = {
   imageUrl: portraitAdAsset.url,
   imageSquareUrl: squareAdAsset.url,
   openGraphImage: squareAdAsset.url,
-  videoUrl: hrDiplomaVideoAsset.url,
+  videoUrl: HR_DIPLOMA_VIDEO_URL,
   title: professionalShareData.programName,
 };
 
