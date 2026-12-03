@@ -2,7 +2,7 @@ import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import logoAsset from "@/assets/mukafaty-logo.png.asset.json";
+const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import workspaceImage from "@/assets/register-workspace.jpg";
 import { clearRegistrationFlow, loadRegistrationFlow } from "@/lib/registrationFlow";
 import { supabase } from "@/integrations/supabase/client";

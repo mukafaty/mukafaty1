@@ -13,14 +13,14 @@ import {
   type PlatformMetric, type MarketerStatus,
 } from "@/data/adminDashboard";
 import { TiktokColorIcon } from "@/components/dashboard/SocialIcons";
-import whatsapp from "@/assets/social/whatsapp.jpg.asset.json";
-import telegram from "@/assets/social/telegram.jpg.asset.json";
-import snapchat from "@/assets/social/snapchat.jpg.asset.json";
-import instagram from "@/assets/social/instagram.jpg.asset.json";
-import facebook from "@/assets/social/facebook.jpg.asset.json";
-import xIcon from "@/assets/social/x.jpg.asset.json";
-import linkedin from "@/assets/social/linkedin.png.asset.json";
-import email from "@/assets/social/email.png.asset.json";
+const whatsapp = { url: "/images/social/whatsapp.jpg" } as const;
+const telegram = { url: "/images/social/telegram.jpg" } as const;
+const snapchat = { url: "/images/social/snapchat.jpg" } as const;
+const instagram = { url: "/images/social/instagram.jpg" } as const;
+const facebook = { url: "/images/social/facebook.jpg" } as const;
+const xIcon = { url: "/images/social/x.jpg" } as const;
+const linkedin = { url: "/images/social/linkedin.png" } as const;
+const email = { url: "/images/social/email.png" } as const;
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({

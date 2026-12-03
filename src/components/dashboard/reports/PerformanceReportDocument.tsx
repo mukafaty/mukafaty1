@@ -1,4 +1,4 @@
-import logoAsset from "@/assets/mukafaty-logo.png.asset.json";
+const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import {
   conversionRate,
   type PerformanceRow,

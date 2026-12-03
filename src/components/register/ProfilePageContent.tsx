@@ -2,7 +2,7 @@ import { FormEvent, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Phone, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import logoAsset from "@/assets/mukafaty-logo.png.asset.json";
+const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import workspaceImage from "@/assets/register-workspace.jpg";
 import { saveRegistrationFlow } from "@/lib/registrationFlow";
 import { unavailableDemoService, useUnavailableAuth } from "@/lib/use-unavailable-auth";

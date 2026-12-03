@@ -1,21 +1,21 @@
-import hrImg from "@/assets/program-hr.webp.asset.json";
-import aiImg from "@/assets/program-ai.webp.asset.json";
-import devImg from "@/assets/program-dev.webp.asset.json";
-import financeImg from "@/assets/program-ins.webp.asset.json";
-import businessImg from "@/assets/program-business.webp.asset.json";
-import logisticsImg from "@/assets/program-logistics.webp.asset.json";
-import officeDiplomaImg from "@/assets/program-office-diploma.webp.asset.json";
-import officeCourseImg from "@/assets/program-photo.webp.asset.json";
-import safetyImg from "@/assets/program-safety.webp.asset.json";
-import englishRemoteImg from "@/assets/program-english-remote.webp.asset.json";
-import cyberImg from "@/assets/ads-cyber.webp.asset.json";
+const hrImg = { url: "/images/program-hr.webp" } as const;
+const aiImg = { url: "/images/program-ai.webp" } as const;
+const devImg = { url: "/images/program-dev.webp" } as const;
+const financeImg = { url: "/images/program-ins.webp" } as const;
+const businessImg = { url: "/images/program-business.webp" } as const;
+const logisticsImg = { url: "/images/program-logistics.webp" } as const;
+const officeDiplomaImg = { url: "/images/program-office-diploma.webp" } as const;
+const officeCourseImg = { url: "/images/program-photo.webp" } as const;
+const safetyImg = { url: "/images/program-safety.webp" } as const;
+const englishRemoteImg = { url: "/images/program-english-remote.webp" } as const;
+const cyberImg = { url: "/images/ads-cyber.webp" } as const;
 
 export type ProgramType = "دبلوم" | "دورة";
 export type TrainingMode = "عن بُعد" | "حضوري" | "مدمج";
 export type Audience = "رجال" | "نساء" | "الرجال والنساء";
 export type City = "جدة" | "الرياض" | "مكة المكرمة" | "ينبع" | "جميع المدن";
 
-import ecommImg from "@/assets/program-ecomm.webp.asset.json";
+const ecommImg = { url: "/images/program-ecomm.webp" } as const;
 
 export type Program = {
   id: number;

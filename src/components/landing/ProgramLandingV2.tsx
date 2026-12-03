@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CityCombobox } from "@/components/landing/CityCombobox";
-import topBgAsset from "@/assets/landing/top-bg.jpg.asset.json";
+const topBgAsset = { url: "/images/landing/top-bg.jpg" } as const;
 import {
   findActiveDiscountForMarketer,
   findMarketerByReferralCode,

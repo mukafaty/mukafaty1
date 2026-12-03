@@ -16,8 +16,8 @@ import {
   Home, UserRound, ClipboardList, LogOut, Search, Bell,
   MessageSquareText, ChevronDown, Menu, X, Megaphone, MonitorPlay, UsersRound,
 } from "lucide-react";
-import logo from "@/assets/admin/mukafaty-logo-white.png.asset.json";
-import avatar from "@/assets/user-avatar.jpg.asset.json";
+const logo = { url: "/images/admin/mukafaty-logo-white.png" } as const;
+const avatar = { url: "/images/user-avatar.jpg" } as const;
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";

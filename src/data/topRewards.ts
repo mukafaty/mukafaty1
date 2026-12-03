@@ -1,6 +1,6 @@
-import firstPrizeImage from "@/assets/top-rewards/1st-win.png.asset.json";
-import secondPrizeImage from "@/assets/top-rewards/2nd-win.png.asset.json";
-import thirdPrizeImage from "@/assets/top-rewards/3rd-win.png.asset.json";
+const firstPrizeImage = { url: "/images/top-rewards/1st-win.png" } as const;
+const secondPrizeImage = { url: "/images/top-rewards/2nd-win.png" } as const;
+const thirdPrizeImage = { url: "/images/top-rewards/3rd-win.png" } as const;
 
 export type TopReward = {
   rank: 1 | 2 | 3;

@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Lock, User } from "lucide-react";
-import logoAsset from "@/assets/mukafaty-logo.png.asset.json";
+const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { getSupportAccess, loginSupport } from "@/lib/support-auth.functions";

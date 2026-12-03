@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, Lock, User } from "lucide-react";
-import logoAsset from "@/assets/mukafaty-logo.png.asset.json";
+const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import { signIn, signOut, verifyAdminCredentials, verifyCredentials } from "@/lib/temp-auth";
 import { signInMajed, signOutMajed, verifyMajedCredentials } from "@/lib/internal-marketer-auth";
 

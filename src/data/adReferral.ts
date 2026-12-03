@@ -1,5 +1,5 @@
 /** بيانات تجريبية (Mock) لمنطق الإحالة وأكواد الخصم — بدون قاعدة بيانات */
-import diplomaOgAsset from "@/assets/landing/HR-diploma-1to1.png.asset.json";
+const diplomaOgAsset = { url: "/images/landing/HR-diploma-1to1.png" } as const;
 
 export interface Marketer {
   id: string;

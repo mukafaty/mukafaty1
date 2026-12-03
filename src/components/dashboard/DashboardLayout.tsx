@@ -14,8 +14,8 @@ import {
   UserCheck,
   Megaphone,
 } from "lucide-react";
-import logoAsset from "@/assets/mukafaty-logo.png.asset.json";
-import avatarAsset from "@/assets/user-avatar.jpg.asset.json";
+const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
+const avatarAsset = { url: "/images/user-avatar.jpg" } as const;
 import { DashboardSidebar } from "./DashboardSidebar";
 import { useMarketerSignOut } from "@/lib/use-marketer-signout";
 

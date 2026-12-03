@@ -1,6 +1,6 @@
-import portraitAsset from "@/assets/ad-portrait.jpg.asset.json";
-import squareAsset from "@/assets/landing/HR-diploma-1to1.png.asset.json";
-import quickSharePortraitAsset from "@/assets/hr-ad2.jpg.asset.json";
+const portraitAsset = { url: "/images/ad-portrait.jpg" } as const;
+const squareAsset = { url: "/images/landing/HR-diploma-1to1.png" } as const;
+const quickSharePortraitAsset = { url: "/images/hr-ad2.jpg" } as const;
 
 /** المنصات المدعومة — قيم ثابتة موحدة */
 export const SHARE_PLATFORMS = [

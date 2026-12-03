@@ -3,11 +3,11 @@ import { quickShareAd, type AdData } from "@/data/quickShareAd";
  * بيانات تجريبية (Mock) لصفحة "النشر الاحترافي"
  * تُستخدم حاليًا لوضع الهيكل البصري فقط، ويمكن استبدالها لاحقًا ببيانات حقيقية.
  */
-import mainAdImageAsset from "@/assets/landing/HR-diploma-ad.jpg.asset.json";
-import proMainAdImageAsset from "@/assets/hr-ad2-pro.jpg.asset.json";
-import portraitAdAsset from "@/assets/ad-portrait.jpg.asset.json";
-import squareAdAsset from "@/assets/landing/HR-diploma-1to1.png.asset.json";
-import wideAdAsset from "@/assets/ad-square.png.asset.json";
+const mainAdImageAsset = { url: "/images/landing/HR-diploma-ad.jpg" } as const;
+const proMainAdImageAsset = { url: "/images/hr-ad2-pro.jpg" } as const;
+const portraitAdAsset = { url: "/images/ad-portrait.jpg" } as const;
+const squareAdAsset = { url: "/images/landing/HR-diploma-1to1.png" } as const;
+const wideAdAsset = { url: "/images/ad-square.png" } as const;
 import hrDiplomaVideoAsset from "@/assets/vid-hr-diploma.mp4.asset.json";
 import hrDiplomaVideoPreviewAsset from "@/assets/vid-hr-diploma-preview.webm.asset.json";
 

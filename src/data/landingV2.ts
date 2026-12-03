@@ -1,7 +1,7 @@
-import hrAdAsset from "@/assets/landing/hr-ad.jpg.asset.json";
-import mharatLogoAsset from "@/assets/landing/mharat-logo.jpg.asset.json";
-import topLogosAsset from "@/assets/landing/top-logos.png.asset.json";
-import footerLogosAsset from "@/assets/landing/footer-logos.png.asset.json";
+const hrAdAsset = { url: "/images/landing/hr-ad.jpg" } as const;
+const mharatLogoAsset = { url: "/images/landing/mharat-logo.jpg" } as const;
+const topLogosAsset = { url: "/images/landing/top-logos.png" } as const;
+const footerLogosAsset = { url: "/images/landing/footer-logos.png" } as const;
 
 export interface LandingV2FormValues {
   fullName: string;

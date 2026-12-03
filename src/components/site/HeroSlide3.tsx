@@ -1,6 +1,6 @@
 import { HeroImageSlide } from "./HeroImageSlide";
-import desktopAsset from "@/assets/slide-3-desktop-v2.webp.asset.json";
-import mobileAsset from "@/assets/slide-3-mobile.webp.asset.json";
+const desktopAsset = { url: "/images/slide-3-desktop-v2.webp" } as const;
+const mobileAsset = { url: "/images/slide-3-mobile.webp" } as const;
 
 export function HeroSlide3() {
   return (

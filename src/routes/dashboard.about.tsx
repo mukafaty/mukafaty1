@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Info, Percent, Calculator, Wallet } from "lucide-react";
-import aboutHeroAsset from "@/assets/about-hero.png.asset.json";
+const aboutHeroAsset = { url: "/images/about-hero.png" } as const;
 
 export const Route = createFileRoute("/dashboard/about")({
   head: () => ({

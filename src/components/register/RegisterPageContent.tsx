@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { signInWithGoogle } from "@/lib/googleAuth";
 import { checkEmailRegistered } from "@/lib/emailAvailability.functions";
 import { saveRegistrationFlow } from "@/lib/registrationFlow";
-import logoAsset from "@/assets/mukafaty-logo.png.asset.json";
+const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import workspaceImage from "@/assets/register-workspace.jpg";
 import { unavailableDemoService, useUnavailableAuth } from "@/lib/use-unavailable-auth";
 

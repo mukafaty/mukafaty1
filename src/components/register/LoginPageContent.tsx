@@ -6,7 +6,7 @@ import { saveLoginEmail } from "@/lib/loginFlow";
 import { ArrowLeft, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signInWithGoogle } from "@/lib/googleAuth";
-import logoAsset from "@/assets/mukafaty-logo.png.asset.json";
+const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import workspaceImage from "@/assets/register-workspace.jpg";
 import { isDemoMode } from "@/lib/auth-mode";
 import { isDemoEmail } from "@/lib/demo-auth";

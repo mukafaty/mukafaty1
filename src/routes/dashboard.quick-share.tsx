@@ -20,14 +20,14 @@ import {
   type SharePlatform,
 } from "@/data/quickShareAd";
 import { shareAd, isMobileDevice } from "@/lib/shareAd";
-import linkedinIcon from "@/assets/social/linkedin.png.asset.json";
-import whatsappIcon from "@/assets/social/whatsapp.jpg.asset.json";
-import telegramIcon from "@/assets/social/telegram.jpg.asset.json";
-import xIcon from "@/assets/social/x.jpg.asset.json";
-import instagramIcon from "@/assets/social/instagram.jpg.asset.json";
-import facebookIcon from "@/assets/social/facebook.jpg.asset.json";
-import snapchatIcon from "@/assets/social/snapchat.jpg.asset.json";
-import emailIcon from "@/assets/social/email.png.asset.json";
+const linkedinIcon = { url: "/images/social/linkedin.png" } as const;
+const whatsappIcon = { url: "/images/social/whatsapp.jpg" } as const;
+const telegramIcon = { url: "/images/social/telegram.jpg" } as const;
+const xIcon = { url: "/images/social/x.jpg" } as const;
+const instagramIcon = { url: "/images/social/instagram.jpg" } as const;
+const facebookIcon = { url: "/images/social/facebook.jpg" } as const;
+const snapchatIcon = { url: "/images/social/snapchat.jpg" } as const;
+const emailIcon = { url: "/images/social/email.png" } as const;
 import { TiktokColorIcon } from "@/components/dashboard/SocialIcons";
 
 export const Route = createFileRoute("/dashboard/quick-share")({

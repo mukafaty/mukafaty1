@@ -24,7 +24,7 @@ import {
 import { CountUp } from "@/components/dashboard/CountUp";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import shareAsset from "@/assets/muk-card-dashboard.jpg.asset.json";
+const shareAsset = { url: "/images/muk-card-dashboard.jpg" } as const;
 import {
   AVAILABLE_BALANCE,
   getDashboardStats,

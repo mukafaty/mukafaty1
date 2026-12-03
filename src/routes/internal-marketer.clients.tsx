@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Calendar, ChevronDown, ClipboardEdit, Filter, LogOut, MapPin, Search, UserRound, UsersRound } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/admin/mukafaty-logo-white.png.asset.json";
+const logo = { url: "/images/admin/mukafaty-logo-white.png" } as const;
 import { RequireMajedAuth, signOutMajed } from "@/lib/internal-marketer-auth";
 import {
   PREVIEW_CITIES,

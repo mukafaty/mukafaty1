@@ -8,8 +8,8 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import { logoutSupport } from "@/lib/support-auth.functions";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/admin/mukafaty-logo-white.png.asset.json";
-import avatar from "@/assets/user-avatar.jpg.asset.json";
+const logo = { url: "/images/admin/mukafaty-logo-white.png" } as const;
+const avatar = { url: "/images/user-avatar.jpg" } as const;
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";

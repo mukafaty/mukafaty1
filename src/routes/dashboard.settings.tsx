@@ -18,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import avatarAsset from "@/assets/user-avatar.jpg.asset.json";
+const avatarAsset = { url: "/images/user-avatar.jpg" } as const;
 import {
   InstagramColorIcon,
   XColorIcon,
