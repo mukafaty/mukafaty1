@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
-import { AVAILABLE_BALANCE, CLICK_RECORDS, LATEST_REFERRALS, PERIOD_OPTIONS, getDashboardStats, inPeriod, periodStart } from "./dashboardActivity";
+import { AVAILABLE_BALANCE, CLICK_RECORDS, DASHBOARD_MOCK_DATA_PERIOD, DASHBOARD_MOCK_DISPLAY_PERIOD, LATEST_REFERRALS, PERIOD_OPTIONS, getDashboardStats, inPeriod, periodStart } from "./dashboardActivity";
 
 // On the first day, move to the next day so month, week and today have distinct activity.
 const activityNow = new Date(Math.max(...CLICK_RECORDS.map((record) => +new Date(record.date))) + 1);
@@ -75,5 +75,22 @@ describe("period-based dashboard cards", () => {
   });
   test("repeated calculations use the same dated activity, without new randomness", () => {
     for (const { id } of PERIOD_OPTIONS) assert.deepEqual(getDashboardStats(id, activityNow), getDashboardStats(id, activityNow));
+  });
+});
+
+describe("dashboard date-range dropdown is display-only", () => {
+  test("the trigger shows آخر ثلاثة أشهر", () => {
+    assert.equal(
+      PERIOD_OPTIONS.find((option) => option.id === DASHBOARD_MOCK_DISPLAY_PERIOD)?.label,
+      "آخر ثلاثة أشهر",
+    );
+  });
+  test("the shown data stays on the all-time baseline whatever option is picked", () => {
+    assert.equal(DASHBOARD_MOCK_DATA_PERIOD, "all");
+    const baseline = getDashboardStats(DASHBOARD_MOCK_DATA_PERIOD, activityNow);
+    assert.equal(baseline.clicks, 2084);
+    assert.equal(baseline.interested, 100);
+    assert.equal(baseline.trainees, 30);
+    assert.equal(baseline.rewards, 8290);
   });
 });

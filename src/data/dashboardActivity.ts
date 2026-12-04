@@ -143,6 +143,14 @@ export const PERIOD_OPTIONS: { id: PeriodId; label: string }[] = [
   { id: "today", label: "اليوم" },
 ];
 
+/*
+ * تسليم تجريبي للواجهة: قائمة الفترة في /dashboard للعرض فقط.
+ * DASHBOARD_MOCK_DISPLAY_PERIOD هي التسمية الظاهرة في الزر،
+ * وDASHBOARD_MOCK_DATA_PERIOD هي الفترة التي تظل البيانات محسوبة منها دون تغيير.
+ */
+export const DASHBOARD_MOCK_DISPLAY_PERIOD: PeriodId = "3m";
+export const DASHBOARD_MOCK_DATA_PERIOD: PeriodId = "all";
+
 const RIYADH_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 /** أجزاء التاريخ بتوقيت السعودية */

@@ -27,6 +27,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 const shareAsset = { url: "/images/muk-card-dashboard.jpg" } as const;
 import {
   AVAILABLE_BALANCE,
+  DASHBOARD_MOCK_DATA_PERIOD,
+  DASHBOARD_MOCK_DISPLAY_PERIOD,
   getDashboardStats,
   LATEST_REFERRALS,
   PERIOD_OPTIONS,
@@ -35,7 +37,6 @@ import {
   formatChartLabel,
   inPeriod,
   periodStart,
-  type PeriodId,
 } from "@/data/dashboardActivity";
 
 export const Route = createFileRoute("/dashboard/")({
@@ -111,19 +112,17 @@ function StatCard({ title, value, unit, decimals, icon: Icon, iconClass, delay, 
 
 
 function DashboardHome() {
-  const [period, setPeriod] = useState<PeriodId>("all");
-
   const stats = useMemo(() => {
     const now = new Date();
     const nowTs = now.getTime();
-    const start = periodStart(period, now);
+    const start = periodStart(DASHBOARD_MOCK_DATA_PERIOD, now);
     const from = start ?? -Infinity;
 
     const referrals = REFERRAL_RECORDS.filter((r) => {
       const t = +new Date(r.date);
       return t <= nowTs && t >= from;
     });
-    const cardStats = getDashboardStats(period, now);
+    const cardStats = getDashboardStats(DASHBOARD_MOCK_DATA_PERIOD, now);
 
     // الرسم البياني: توزيع الإحالات على فترات متساوية
     const spanStart =
@@ -148,11 +147,11 @@ function DashboardHome() {
 
     return {
       referrals,
-      latest: LATEST_REFERRALS.filter((r) => inPeriod(r.date, period, now)),
+      latest: LATEST_REFERRALS.filter((r) => inPeriod(r.date, DASHBOARD_MOCK_DATA_PERIOD, now)),
       ...cardStats,
       chart,
     };
-  }, [period]);
+  }, []);
 
   const hasReferrals = stats.referrals.length > 0;
 
@@ -173,8 +172,11 @@ function DashboardHome() {
           />
           <select
             aria-label="فلتر الفترة"
-            value={period}
-            onChange={(e) => setPeriod(e.target.value as PeriodId)}
+            value={DASHBOARD_MOCK_DISPLAY_PERIOD}
+            onChange={(e) => {
+              // للعرض فقط: إرجاع الاختيار إلى التسمية الثابتة حتى لا تتغير البيانات
+              e.currentTarget.value = DASHBOARD_MOCK_DISPLAY_PERIOD;
+            }}
             className="h-[50px] w-full appearance-none rounded-2xl border border-border bg-card pr-11 pl-10 text-right text-sm font-bold text-navy outline-none transition-colors hover:border-brand focus:border-brand"
           >
             {PERIOD_OPTIONS.map((o) => (
