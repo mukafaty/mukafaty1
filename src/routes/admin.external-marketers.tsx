@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   UserRound, Users, UserCheck, Clock, UserX, Search, MoreHorizontal, RotateCcw,
@@ -55,24 +55,12 @@ function ExternalMarketersPage() {
     catch { setNotice("تعذر حفظ الحالة محليًا، حاول مجددًا"); }
   }
 
-  const rows = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    return marketers
-      .filter((m) =>
-        (!t || [marketerName(m), m.id, m.email, m.phone].some((v) => v.toLowerCase().includes(t))) &&
-        (status === "all" || m.status === status) &&
-        (city === "all" || m.city === city) &&
-        (gender === "all" || m.gender === gender) &&
-        (!date || m.date === date),
-      );
-  }, [q, status, city, gender, date, marketers]);
-
+  const rows = marketers;
   const pages = Math.max(1, Math.ceil(rows.length / perPage));
   const cur = Math.min(page, pages);
   const start = (cur - 1) * perPage;
   const visible = rows.slice(start, start + perPage);
-  const reset = () => { setQ(""); setStatus("all"); setCity("all"); setGender("all"); setDate(""); setPage(1); };
-  const upd = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); setPage(1); };
+  const reset = () => { setQ(""); setStatus("all"); setCity("all"); setGender("all"); setDate(""); };
 
   return (
     <div className="space-y-5">
@@ -100,16 +88,16 @@ function ExternalMarketersPage() {
       <div className={`${card} grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.6fr_1fr_1fr_0.8fr_1fr_auto]`}>
         <div className="relative sm:col-span-2 lg:col-span-3 xl:col-span-1">
           <Search size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => upd(setQ)(e.target.value)} placeholder="ابحث بالاسم، رقم العضوية، البريد أو الجوال" className={`${field} pe-3 ps-10`} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم، رقم العضوية، البريد أو الجوال" className={`${field} pe-3 ps-10`} />
         </div>
-        <FilterSelect value={status} onChange={upd(setStatus)} options={[["all", "جميع الحالات"], ["active", "نشط"], ["pending", "بانتظار التفعيل"], ["suspended", "موقوف"]]} />
-        <FilterSelect value={city} onChange={upd(setCity)} options={[["all", "جميع المدن"], ...cities.map((c) => [c, c] as [string, string])]} />
-        <FilterSelect value={gender} onChange={upd(setGender)} options={[["all", "الكل"], ["ذكر", "ذكر"], ["أنثى", "أنثى"]]} />
+        <FilterSelect value={status} label="حالة العضوية" onChange={setStatus} options={[["all", "جميع الحالات"], ["active", "نشط"], ["pending", "بانتظار التفعيل"], ["suspended", "موقوف"]]} />
+        <FilterSelect value={city} label="المدينة" onChange={setCity} options={[["all", "جميع المدن"], ...cities.map((c) => [c, c] as [string, string])]} />
+        <FilterSelect value={gender} label="القسم" showLabel onChange={setGender} options={[["all", "الكل"], ["ذكر", "ذكر"], ["أنثى", "أنثى"]]} />
         <div className="relative">
           <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 whitespace-nowrap text-sm text-muted-foreground">
             تاريخ التسجيل <span className="mx-1.5 font-light text-admin-navy/25">|</span>
           </span>
-          <input type="date" aria-label="تاريخ التسجيل" value={date} onChange={(e) => upd(setDate)(e.target.value)} className={`${field} ps-[7.5rem]`} />
+          <input type="date" aria-label="تاريخ التسجيل" value={date} onChange={(e) => setDate(e.target.value)} className={`${field} ps-[7.5rem]`} />
         </div>
         <button type="button" onClick={reset} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-admin-navy/10 px-4 text-sm font-bold text-admin-navy hover:bg-admin-canvas">
           <RotateCcw size={16} /> مسح الفلاتر
@@ -122,7 +110,7 @@ function ExternalMarketersPage() {
           <table className="w-full min-w-[980px] text-right text-sm">
             <thead>
               <tr className="border-b border-admin-navy/10 text-muted-foreground">
-                {["#", "رقم العضوية", "اسم المسوق", "الجوال", "البريد الإلكتروني", "الجنس", "المدينة", "تاريخ التسجيل", "حالة العضوية", "الإجراءات"].map((h) => (
+                {["#", "رقم العضوية", "اسم المسوق", "الجوال", "البريد الإلكتروني", "القسم", "المدينة", "تاريخ التسجيل", "حالة العضوية", "الإجراءات"].map((h) => (
                   <th key={h} className="whitespace-nowrap px-3 py-3 font-bold">{h}</th>
                 ))}
               </tr>
@@ -182,10 +170,13 @@ function ExternalMarketersPage() {
   );
 }
 
-function FilterSelect({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) {
+function FilterSelect({ value, onChange, options, label, showLabel }: { value: string; onChange: (v: string) => void; options: [string, string][]; label: string; showLabel?: boolean }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger dir="rtl" className="h-11 rounded-xl border-admin-navy/10"><SelectValue /></SelectTrigger>
+      <SelectTrigger dir="rtl" aria-label={label} className="h-11 rounded-xl border-admin-navy/10">
+        {showLabel && <span className="whitespace-nowrap text-muted-foreground">{label} <span className="mx-1 font-light text-admin-navy/25">|</span></span>}
+        <span className="flex-1 text-start"><SelectValue /></span>
+      </SelectTrigger>
       <SelectContent dir="rtl">
         {options.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
       </SelectContent>
