@@ -18,7 +18,10 @@ export const Route = createFileRoute("/dashboard/clients")({
   head: () => ({
     meta: [
       { title: "عملائي | لوحة تحكم مكافآتي" },
-      { name: "description", content: "قائمة العملاء والإحالات الخاصة بك مع حالة التسجيل والمكافآت." },
+      {
+        name: "description",
+        content: "قائمة العملاء والإحالات الخاصة بك مع حالة التسجيل والمكافآت.",
+      },
       { property: "og:title", content: "عملائي | لوحة تحكم مكافآتي" },
       {
         property: "og:description",
@@ -318,19 +321,13 @@ const CLIENTS: Client[] = [
   },
 ];
 
-const STATUSES = [
-  "كل الحالات",
-  "جاري المعالجة",
-  "تم التسجيل",
-  "لا يرغب",
-] as const;
+const STATUSES = ["كل الحالات", "جاري المعالجة", "تم التسجيل", "لا يرغب"] as const;
 const CITIES = ["كل المدن", "الرياض", "جدة", "مكة المكرمة", "ينبع"] as const;
 // إخفاء مؤقت (قابل للإلغاء) لعمود «الفرع».
 const SHOW_BRANCH_COLUMN_UI = false;
 const PERIODS = ["كل الفترات", "آخر 7 أيام", "آخر 30 يومًا", "آخر 90 يومًا"] as const;
 
-// قائمة عرض فقط: تفتح وتُغلق وتعرض الخيارات، واختيار أي خيار لا يغيّر شيئًا.
-function DisplayOnlySelect({
+function PreviewSelect({
   options,
   icon: Icon,
   label,
@@ -339,7 +336,7 @@ function DisplayOnlySelect({
   icon: typeof MapPin;
   label: string;
 }) {
-  const displayed = options[0];
+  const [selected, setSelected] = useState(options[0] ?? "");
   return (
     <div className="relative min-w-0">
       <Icon
@@ -348,10 +345,8 @@ function DisplayOnlySelect({
       />
       <select
         aria-label={label}
-        value={displayed}
-        onChange={(e) => {
-          e.currentTarget.value = displayed ?? "";
-        }}
+        value={selected}
+        onChange={(e) => setSelected(e.currentTarget.value)}
         className="h-11 w-full appearance-none rounded-2xl border border-border bg-card pr-10 pl-9 text-right text-sm font-bold text-navy outline-none transition-colors focus:border-brand"
       >
         {options.map((o) => (
@@ -384,9 +379,27 @@ function ExternalClientsPage() {
   const visible = rows.slice(start, start + perPage);
 
   const stats = [
-    { title: "إجمالي العملاء", value: 24, unit: "عميل", icon: Users, tone: "bg-brand-soft text-brand" },
-    { title: "قيد المتابعة", value: 4, unit: "عملاء", icon: UserRound, tone: "bg-amber-50 text-amber-600" },
-    { title: "تم تسجيل", value: 12, unit: "عميل", icon: UserCheck, tone: "bg-emerald-50 text-emerald-600" },
+    {
+      title: "إجمالي العملاء",
+      value: 24,
+      unit: "عميل",
+      icon: Users,
+      tone: "bg-brand-soft text-brand",
+    },
+    {
+      title: "قيد المتابعة",
+      value: 4,
+      unit: "عملاء",
+      icon: UserRound,
+      tone: "bg-amber-50 text-amber-600",
+    },
+    {
+      title: "تم تسجيل",
+      value: 12,
+      unit: "عميل",
+      icon: UserCheck,
+      tone: "bg-emerald-50 text-emerald-600",
+    },
     {
       title: "إجمالي المكافآت",
       value: 2450,
@@ -439,9 +452,9 @@ function ExternalClientsPage() {
             />
           </div>
 
-          <DisplayOnlySelect options={STATUSES} icon={Filter} label="كل الحالات" />
-          <DisplayOnlySelect options={CITIES} icon={MapPin} label="كل المدن" />
-          <DisplayOnlySelect options={PERIODS} icon={Calendar} label="كل الفترات" />
+          <PreviewSelect options={STATUSES} icon={Filter} label="كل الحالات" />
+          <PreviewSelect options={CITIES} icon={MapPin} label="كل المدن" />
+          <PreviewSelect options={PERIODS} icon={Calendar} label="كل الفترات" />
 
           <button
             type="button"
@@ -461,9 +474,7 @@ function ExternalClientsPage() {
                 <th className="px-4 py-3.5 text-sm font-bold">اسم العميل</th>
                 <th className="px-4 py-3.5 text-sm font-bold">البرنامج التدريبي</th>
                 <th className="px-4 py-3.5 text-sm font-bold">المدينة</th>
-                {SHOW_BRANCH_COLUMN_UI && (
-                  <th className="px-4 py-3.5 text-sm font-bold">الفرع</th>
-                )}
+                {SHOW_BRANCH_COLUMN_UI && <th className="px-4 py-3.5 text-sm font-bold">الفرع</th>}
                 <th className="px-4 py-3.5 text-sm font-bold">تاريخ الإحالة</th>
                 <th className="px-4 py-3.5 text-sm font-bold">حالة التسجيل</th>
                 <th className="px-4 py-3.5 text-sm font-bold">المسوق الداخلي</th>
@@ -498,7 +509,10 @@ function ExternalClientsPage() {
               ))}
               {visible.length === 0 && (
                 <tr>
-                  <td colSpan={SHOW_BRANCH_COLUMN_UI ? 9 : 8} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                  <td
+                    colSpan={SHOW_BRANCH_COLUMN_UI ? 9 : 8}
+                    className="px-4 py-10 text-center text-sm text-muted-foreground"
+                  >
                     لا توجد نتائج مطابقة للبحث أو الفلاتر المحددة.
                   </td>
                 </tr>
