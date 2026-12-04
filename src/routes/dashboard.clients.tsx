@@ -1,7 +1,6 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  Building2,
   Calendar,
   ChevronDown,
   Download,
@@ -326,31 +325,21 @@ const STATUSES = [
   "لا يرغب",
 ] as const;
 const CITIES = ["كل المدن", "الرياض", "جدة", "مكة المكرمة", "ينبع"] as const;
-const BRANCHES = ["كل الفروع", ...Array.from(new Set(CLIENTS.map((c) => c.branch)))];
-
-// إخفاء مؤقت (قابل للإلغاء) لفلتر «كل الفروع» وعمود «الفرع» — البيانات والمنطق محفوظان.
-const SHOW_BRANCH_FILTER_UI = false;
+// إخفاء مؤقت (قابل للإلغاء) لعمود «الفرع».
 const SHOW_BRANCH_COLUMN_UI = false;
 const PERIODS = ["كل الفترات", "آخر 7 أيام", "آخر 30 يومًا", "آخر 90 يومًا"] as const;
 
-function parseDate(d: string) {
-  const [dd, mm, yyyy] = d.split("-").map(Number);
-  return new Date(yyyy!, (mm ?? 1) - 1, dd);
-}
-
-function Select({
-  value,
-  onChange,
+// قائمة عرض فقط: تفتح وتُغلق وتعرض الخيارات، واختيار أي خيار لا يغيّر شيئًا.
+function DisplayOnlySelect({
   options,
   icon: Icon,
   label,
 }: {
-  value: string;
-  onChange: (v: string) => void;
   options: readonly string[];
   icon: typeof MapPin;
   label: string;
 }) {
+  const displayed = options[0];
   return (
     <div className="relative min-w-0">
       <Icon
@@ -359,8 +348,10 @@ function Select({
       />
       <select
         aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
+        value={displayed}
+        onChange={(e) => {
+          e.currentTarget.value = displayed ?? "";
+        }}
         className="h-11 w-full appearance-none rounded-2xl border border-border bg-card pr-10 pl-9 text-right text-sm font-bold text-navy outline-none transition-colors focus:border-brand"
       >
         {options.map((o) => (
@@ -382,80 +373,15 @@ function ClientsPage() {
 }
 
 function ExternalClientsPage() {
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<string>("كل الحالات");
-  const [city, setCity] = useState<string>("كل المدن");
-  const [branch, setBranch] = useState<string>("كل الفروع");
-  const [period, setPeriod] = useState<string>("كل الفترات");
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
 
-  const rows = useMemo(() => {
-    const now = parseDate("10-09-2026");
-    const days = period === "آخر 7 أيام" ? 7 : period === "آخر 30 يومًا" ? 30 : period === "آخر 90 يومًا" ? 90 : null;
-    return CLIENTS.filter((c) => {
-      if (query.trim() && !c.name.includes(query.trim())) return false;
-      if (status !== "كل الحالات" && c.status !== status) return false;
-      if (city !== "كل المدن" && c.city !== city) return false;
-      if (branch !== "كل الفروع" && c.branch !== branch) return false;
-      if (days) {
-        const diff = (now.getTime() - parseDate(c.date).getTime()) / 86400000;
-        if (diff > days) return false;
-      }
-      return true;
-    });
-  }, [query, status, city, branch, period]);
+  const rows = CLIENTS;
 
   const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
   const current = Math.min(page, totalPages);
   const start = (current - 1) * perPage;
   const visible = rows.slice(start, start + perPage);
-
-  const reset = () => setPage(1);
-
-  const exportExcel = async () => {
-    const ExcelJS = (await import("exceljs")).default;
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet("عملائي", { views: [{ rightToLeft: true, state: "frozen", ySplit: 1 }] });
-    const headers = ["الرقم", "اسم العميل", "البرنامج التدريبي", "المدينة", "تاريخ الإحالة", "حالة التسجيل", "المسوق الداخلي", "المكافأة المالية"];
-    ws.addRow(headers);
-    rows.forEach((c) =>
-      ws.addRow([c.id, c.name, c.program, c.city, c.date, c.status, c.agent, c.reward ? `${c.reward} ريال` : "—"]),
-    );
-    const head = ws.getRow(1);
-    head.height = 24;
-    head.eachCell((cell) => {
-      cell.font = { name: "Arial", bold: true, color: { argb: "FFFFFFFF" } };
-      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF00194F" } };
-      cell.alignment = { horizontal: "center", vertical: "middle" };
-    });
-    ws.eachRow((r, i) => {
-      if (i === 1) return;
-      r.eachCell((cell) => {
-        cell.font = { name: "Arial" };
-        cell.alignment = { horizontal: "right", vertical: "middle" };
-      });
-    });
-    ws.columns.forEach((col, i) => {
-      let max = headers[i]!.length;
-      col.eachCell?.({ includeEmpty: false }, (cell) => {
-        max = Math.max(max, String(cell.value ?? "").length);
-      });
-      col.width = Math.min(60, max + 6);
-    });
-    const buf = await wb.xlsx.writeBuffer();
-    const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-    const d = new Date();
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `عملائي-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.xlsx`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
-  };
 
   const stats = [
     { title: "إجمالي العملاء", value: 24, unit: "عميل", icon: Users, tone: "bg-brand-soft text-brand" },
@@ -499,75 +425,28 @@ function ExternalClientsPage() {
       </div>
 
       <div className="rounded-3xl border border-border bg-card p-4 sm:p-5">
-        <div
-          className={`grid gap-3 ${
-            SHOW_BRANCH_FILTER_UI
-              ? "lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))_auto]"
-              : "lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))_auto]"
-          }`}
-        >
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))_auto]">
           <div className="relative min-w-0">
             <Search
               size={16}
               className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-brand"
             />
             <input
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                reset();
-              }}
+              readOnly
+              aria-label="البحث عن عميل"
               placeholder="البحث عن عميل..."
               className="h-11 w-full rounded-2xl border border-border bg-card px-4 pr-10 text-right text-sm font-medium text-navy outline-none transition-colors placeholder:text-muted-foreground focus:border-brand"
             />
           </div>
 
-          <Select
-            value={status}
-            onChange={(v) => {
-              setStatus(v);
-              reset();
-            }}
-            options={STATUSES}
-            icon={Filter}
-            label="كل الحالات"
-          />
-          <Select
-            value={city}
-            onChange={(v) => {
-              setCity(v);
-              reset();
-            }}
-            options={CITIES}
-            icon={MapPin}
-            label="كل المدن"
-          />
-          {SHOW_BRANCH_FILTER_UI && (
-            <Select
-              value={branch}
-              onChange={(v) => {
-                setBranch(v);
-                reset();
-              }}
-              options={BRANCHES}
-              icon={Building2}
-              label="كل الفروع"
-            />
-          )}
-          <Select
-            value={period}
-            onChange={(v) => {
-              setPeriod(v);
-              reset();
-            }}
-            options={PERIODS}
-            icon={Calendar}
-            label="كل الفترات"
-          />
+          <DisplayOnlySelect options={STATUSES} icon={Filter} label="كل الحالات" />
+          <DisplayOnlySelect options={CITIES} icon={MapPin} label="كل المدن" />
+          <DisplayOnlySelect options={PERIODS} icon={Calendar} label="كل الفترات" />
 
           <button
-            onClick={() => void exportExcel()}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-brand px-5 text-sm font-bold text-primary-foreground transition-colors hover:bg-navy"
+            type="button"
+            disabled
+            className="inline-flex h-11 cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-brand px-5 text-sm font-bold text-primary-foreground opacity-60"
           >
             <Download size={17} />
             تصدير
