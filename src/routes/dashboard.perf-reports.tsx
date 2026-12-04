@@ -286,7 +286,7 @@ function PerformanceChart({ metric, onMetricChange, rows }: { metric: ReportMetr
   return (
     <>
       <div className="mt-4 grid min-w-[760px] grid-cols-5 gap-1 rounded-xl bg-brand-soft p-1">
-        {METRICS.map((item) => <Button key={item.key} type="button" variant={metric === item.key ? "default" : "ghost"} onClick={() => onMetricChange(item.key)} className={`h-auto min-h-11 whitespace-normal rounded-lg px-2 py-2 text-xs font-bold shadow-none ${metric === item.key ? "bg-brand text-primary-foreground hover:bg-brand" : "text-navy hover:bg-card"}`}>{item.label}</Button>)}
+        {METRICS.map((item) => <Button key={item.key} type="button" variant={metric === item.key ? "default" : "ghost"} onClick={() => onMetricChange(item.key)} className={`h-auto min-h-11 whitespace-normal rounded-lg px-2 py-2 text-xs font-bold shadow-none ${metric === item.key ? "bg-brand text-primary-foreground hover:bg-brand hover:text-primary-foreground" : "text-navy hover:bg-card hover:text-tab-hover-label"}`}>{item.label}</Button>)}
       </div>
       {!hasValues ? <div className="min-w-[760px]"><EmptySection /></div> : (
         <div className="mt-4 h-[350px] min-w-[760px]" dir="ltr">
