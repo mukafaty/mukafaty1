@@ -51,6 +51,7 @@ type BalanceRow = {
   id: number;
   name: string;
   program: string;
+  city: string;
   branch: string;
   fee?: number;
   reward: number;
@@ -101,6 +102,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 1,
     name: "فادي جميل المالكي",
     program: "دبلوم إدارة الموارد البشرية",
+    city: "جدة",
     branch: "جدة الصالحية",
     fee: 9500,
     reward: 225,
@@ -114,6 +116,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 2,
     name: "سعود محسن الحارثي",
     program: "دبلوم إدارة الموارد البشرية",
+    city: "مكة المكرمة",
     branch: "مكة المكرمة - الزاهر",
     fee: 9500,
     reward: 475,
@@ -126,6 +129,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 3,
     name: "خالد ناصر العتيبي",
     program: "دبلوم الذكاء الاصطناعي",
+    city: "الرياض",
     branch: "الرياض المنار",
     fee: 9500,
     reward: 475,
@@ -135,6 +139,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 4,
     name: "طلال فهد الزهراني",
     program: "دبلوم المحاسبة المالية",
+    city: "جدة",
     branch: "جدة الحمراء",
     fee: 6500,
     reward: 325,
@@ -147,6 +152,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 5,
     name: "نايف عمر الشريف",
     program: "دبلوم التسويق الرقمي",
+    city: "مكة المكرمة",
     branch: "مكة المكرمة - الزاهر",
     fee: 8500,
     reward: 425,
@@ -159,6 +165,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 6,
     name: "عمر يوسف الحربي",
     program: "دبلوم تحليل البيانات",
+    city: "الرياض",
     branch: "الرياض المنار",
     fee: 9500,
     reward: 475,
@@ -168,6 +175,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 7,
     name: "سلطان أحمد البقمي",
     program: "دبلوم إدارة المشاريع",
+    city: "جدة",
     branch: "جدة الصالحية",
     fee: 9000,
     reward: 450,
@@ -180,6 +188,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 8,
     name: "عبدالعزيز فيصل السبيعي",
     program: "دبلوم إدارة الأعمال",
+    city: "الرياض",
     branch: "الرياض المنار",
     fee: 8000,
     reward: 400,
@@ -189,6 +198,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 9,
     name: "تركي عادل الشمراني",
     program: "دبلوم الأمن السيبراني",
+    city: "جدة",
     branch: "جدة الصالحية",
     fee: 7500,
     reward: 375,
@@ -201,6 +211,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 10,
     name: "فيصل منصور الثبيتي",
     program: "دبلوم الذكاء الاصطناعي",
+    city: "الرياض",
     branch: "الرياض المنار",
     fee: 9500,
     reward: 475,
@@ -210,6 +221,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 11,
     name: "عادل حمزة الصاعدي",
     program: "دبلوم إدارة المشاريع",
+    city: "مكة المكرمة",
     branch: "مكة المكرمة - الزاهر",
     fee: 9000,
     reward: 450,
@@ -222,6 +234,7 @@ const BALANCE_ROWS: BalanceRow[] = [
     id: 12,
     name: "وليد صابر الحازمي",
     program: "دبلوم تحليل البيانات",
+    city: "جدة",
     branch: "جدة الحمراء",
     fee: 9500,
     reward: 475,
@@ -591,7 +604,7 @@ function BalancePage() {
         <div className="mt-5 max-w-full overflow-x-auto">
           <table
             className={`w-full border-collapse overflow-hidden rounded-2xl text-right ${
-              SHOW_BRANCH_COLUMN_UI ? "min-w-[1180px]" : "min-w-[1060px]"
+              SHOW_BRANCH_COLUMN_UI ? "min-w-[1300px]" : "min-w-[1180px]"
             }`}
           >
             <thead>
@@ -599,6 +612,7 @@ function BalancePage() {
                 <th className="px-4 py-3.5 text-sm font-bold">الرقم</th>
                 <th className="px-4 py-3.5 text-sm font-bold">اسم المتدرب</th>
                 <th className="px-4 py-3.5 text-sm font-bold">البرنامج التدريبي</th>
+                <th className="px-4 py-3.5 text-sm font-bold">المدينة</th>
                 {SHOW_BRANCH_COLUMN_UI && <th className="px-4 py-3.5 text-sm font-bold">الفرع</th>}
                 <th className="px-4 py-3.5 text-sm font-bold">إجمالي الرسوم</th>
                 <th className="px-4 py-3.5 text-sm font-bold">المبلغ المسدد</th>
@@ -622,6 +636,7 @@ function BalancePage() {
                       <td className="px-4 py-3 text-sm font-bold text-navy">{row.id}</td>
                       <td className="px-4 py-3 text-sm font-bold text-navy">{row.name}</td>
                       <td className="px-4 py-3 text-sm font-bold text-navy">{row.program}</td>
+                      <td className="px-4 py-3 text-sm font-bold text-navy">{row.city}</td>
                       {SHOW_BRANCH_COLUMN_UI && (
                         <td className="px-4 py-3 text-sm font-bold text-navy">{row.branch}</td>
                       )}
@@ -653,7 +668,7 @@ function BalancePage() {
                       <tr className="bg-balance-detail">
                         <td
                           id={panelId}
-                          colSpan={SHOW_BRANCH_COLUMN_UI ? 9 : 8}
+                          colSpan={SHOW_BRANCH_COLUMN_UI ? 10 : 9}
                           className="px-0 pb-4 pt-0"
                         >
                           <PaymentsTable payments={row.payments} />
