@@ -24,3 +24,4 @@
 - Internal marketer clients, interest assignments, and status history use one validated browser-local mock store so admin and internal-account views stay consistent without Supabase; external referral ownership remains a separate immutable field during reassignment.
 - The interactive internal-team visual preview uses its own immutable dated mock dataset and pure filtering/summary helpers, isolated from the assignment store; Majed's demo and the admin preview share only browser-local status overrides keyed by client ID.
 - /admin/interests assignment dropdown uses `INTERNAL_ASSIGNMENT_MARKETERS` (10 IDs, shared with the team preview IDs) while other internal-marketer pages keep `INTERNAL_MARKETERS`; this scopes the list change to that page.
+- The leaderboard preview keeps dropdown state independent of its fixed mock rankings, summaries, and pagination so handoff controls cannot change displayed data.

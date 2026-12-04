@@ -70,6 +70,8 @@
 - [x] إضافة الجوائز والملاحظة
 - [x] تفعيل فلاتر المدينة والنوع والفترة
 - [x] إضافة ترقيم الصفحات المتجاوب والتحقق منه
+- [x] Prepare local-only dropdown selections and clearing with fixed leaderboard and summary data; remove obsolete page code.
+- [x] Verify desktop/mobile selections, clearing, pagination and page size; 139 existing tests, page lint and automatic build pass.
 ## صفحة تقارير الأداء (/dashboard/perf-reports)
 - [x] المرحلة الأولى: إنشاء الصفحة والمكونات ببيانات تجريبية مترابطة
 - [x] إضافة رابط «تقارير الأداء» بعد «عملائي» في القائمة الجانبية

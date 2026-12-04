@@ -1,12 +1,10 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Award,
   CalendarDays,
   ChevronDown,
   Coins,
-  Gift,
-  Info,
   Medal,
   RotateCcw,
   Trophy,
@@ -14,7 +12,6 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TOP_REWARDS, TOP_REWARDS_NOTE, type TopReward } from "@/data/topRewards";
 
 export const Route = createFileRoute("/dashboard/top")({
   head: () => ({
@@ -46,20 +43,89 @@ type TopMarketer = {
   city: string;
   totalCustomers: number;
   totalRewards: number;
-  period: Exclude<PeriodKey, "all">;
 };
 
 const TOP_MARKETERS: TopMarketer[] = [
-  { rank: 1, memberId: "MK-1025", type: "رجل", city: "الرياض", totalCustomers: 24, totalRewards: 9750, period: "month" },
-  { rank: 2, memberId: "MK-1187", type: "سيدة", city: "جدة", totalCustomers: 21, totalRewards: 8500, period: "month" },
-  { rank: 3, memberId: "MK-1042", type: "رجل", city: "مكة المكرمة", totalCustomers: 18, totalRewards: 7250, period: "month" },
-  { rank: 4, memberId: "MK-1263", type: "رجل", city: "ينبع", totalCustomers: 16, totalRewards: 6800, period: "quarter" },
-  { rank: 5, memberId: "MK-1098", type: "سيدة", city: "الرياض", totalCustomers: 14, totalRewards: 5950, period: "quarter" },
-  { rank: 6, memberId: "MK-1176", type: "رجل", city: "الدمام", totalCustomers: 13, totalRewards: 4950, period: "quarter" },
-  { rank: 7, memberId: "MK-1109", type: "سيدة", city: "الخبر", totalCustomers: 12, totalRewards: 4250, period: "year" },
-  { rank: 8, memberId: "MK-1033", type: "رجل", city: "أبها", totalCustomers: 11, totalRewards: 4100, period: "year" },
-  { rank: 9, memberId: "MK-1120", type: "سيدة", city: "تبوك", totalCustomers: 10, totalRewards: 3800, period: "year" },
-  { rank: 10, memberId: "MK-1050", type: "رجل", city: "حائل", totalCustomers: 9, totalRewards: 3600, period: "year" },
+  {
+    rank: 1,
+    memberId: "MK-1025",
+    type: "رجل",
+    city: "الرياض",
+    totalCustomers: 24,
+    totalRewards: 9750,
+  },
+  {
+    rank: 2,
+    memberId: "MK-1187",
+    type: "سيدة",
+    city: "جدة",
+    totalCustomers: 21,
+    totalRewards: 8500,
+  },
+  {
+    rank: 3,
+    memberId: "MK-1042",
+    type: "رجل",
+    city: "مكة المكرمة",
+    totalCustomers: 18,
+    totalRewards: 7250,
+  },
+  {
+    rank: 4,
+    memberId: "MK-1263",
+    type: "رجل",
+    city: "ينبع",
+    totalCustomers: 16,
+    totalRewards: 6800,
+  },
+  {
+    rank: 5,
+    memberId: "MK-1098",
+    type: "سيدة",
+    city: "الرياض",
+    totalCustomers: 14,
+    totalRewards: 5950,
+  },
+  {
+    rank: 6,
+    memberId: "MK-1176",
+    type: "رجل",
+    city: "الدمام",
+    totalCustomers: 13,
+    totalRewards: 4950,
+  },
+  {
+    rank: 7,
+    memberId: "MK-1109",
+    type: "سيدة",
+    city: "الخبر",
+    totalCustomers: 12,
+    totalRewards: 4250,
+  },
+  {
+    rank: 8,
+    memberId: "MK-1033",
+    type: "رجل",
+    city: "أبها",
+    totalCustomers: 11,
+    totalRewards: 4100,
+  },
+  {
+    rank: 9,
+    memberId: "MK-1120",
+    type: "سيدة",
+    city: "تبوك",
+    totalCustomers: 10,
+    totalRewards: 3800,
+  },
+  {
+    rank: 10,
+    memberId: "MK-1050",
+    type: "رجل",
+    city: "حائل",
+    totalCustomers: 9,
+    totalRewards: 3600,
+  },
 ];
 
 const MY_STANDING = {
@@ -72,8 +138,31 @@ const MY_STANDING = {
 
 const nf = (n: number) => n.toLocaleString("en-US");
 
-// Temporary feature flag: set to true to show the rewards section again.
-const SHOW_TOP_REWARDS_UI = false;
+const CITIES = Array.from(new Set(TOP_MARKETERS.map((marketer) => marketer.city)));
+
+const STATS = [
+  {
+    title: "الفترة الحالية",
+    value: "جميع الفترات",
+    unit: "",
+    icon: CalendarDays,
+    tone: "bg-brand-soft text-brand",
+  },
+  {
+    title: "أعلى مكافأة",
+    value: nf(Math.max(...TOP_MARKETERS.map((marketer) => marketer.totalRewards))),
+    unit: "ريال",
+    icon: Coins,
+    tone: "bg-amber-50 text-amber-600",
+  },
+  {
+    title: "أكثر العملاء تسجيلًا",
+    value: nf(Math.max(...TOP_MARKETERS.map((marketer) => marketer.totalCustomers))),
+    unit: "عميل",
+    icon: Users,
+    tone: "bg-emerald-50 text-emerald-600",
+  },
+];
 
 function RankBadge({ rank }: { rank: number }) {
   const tone =
@@ -90,16 +179,6 @@ function RankBadge({ rank }: { rank: number }) {
       </span>
       <span className="text-sm font-bold text-navy">{rank}</span>
     </span>
-  );
-}
-
-function PrizeCard({ reward }: { reward: TopReward }) {
-  return (
-    <img
-      src={reward.imageUrl}
-      alt={reward.imageAlt}
-      className="block h-auto w-full"
-    />
   );
 }
 
@@ -123,10 +202,15 @@ function FilterSelect({
         className="h-11 w-full appearance-none rounded-xl border border-border bg-card pr-4 pl-9 text-sm font-bold text-navy outline-none transition-colors focus:border-brand"
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value}>{option.label}</option>
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
         ))}
       </select>
-      <ChevronDown size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <ChevronDown
+        size={16}
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+      />
     </div>
   );
 }
@@ -138,38 +222,17 @@ function TopPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(5);
 
-  const periodLabel = PERIODS.find((p) => p.key === period)?.label ?? "جميع الفترات";
-  const rows = useMemo(
-    () => TOP_MARKETERS
-      .filter((marketer) => city === "all" || marketer.city === city)
-      .filter((marketer) => type === "all" || marketer.type === type)
-      .filter((marketer) => period === "all" || marketer.period === period)
-      .sort((a, b) => b.totalRewards - a.totalRewards),
-    [city, period, type],
-  );
-  const cities = useMemo(() => Array.from(new Set(TOP_MARKETERS.map((marketer) => marketer.city))), []);
+  const rows = TOP_MARKETERS;
   const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
   const start = (currentPage - 1) * perPage;
   const visibleRows = rows.slice(start, start + perPage);
   const hasActiveFilters = city !== "all" || type !== "all" || period !== "all";
 
-  const updateFilter = (update: () => void) => {
-    update();
-    setCurrentPage(1);
-  };
-
   const clearFilters = () => {
     setCity("all");
     setType("all");
     setPeriod("all");
-    setCurrentPage(1);
   };
-
-  const stats = [
-    { title: "الفترة الحالية", value: periodLabel, unit: "", icon: CalendarDays, tone: "bg-brand-soft text-brand" },
-    { title: "أعلى مكافأة", value: nf(rows[0]?.totalRewards ?? 0), unit: "ريال", icon: Coins, tone: "bg-amber-50 text-amber-600" },
-    { title: "أكثر العملاء تسجيلًا", value: nf(Math.max(0, ...rows.map((r) => r.totalCustomers))), unit: "عميل", icon: Users, tone: "bg-emerald-50 text-emerald-600" },
-  ];
 
   return (
     <section className="animate-in fade-in slide-in-from-bottom-2 space-y-5 duration-500">
@@ -188,7 +251,7 @@ function TopPage() {
 
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {stats.map((s, i) => (
+        {STATS.map((s, i) => (
           <div
             key={s.title}
             className="animate-in fade-in slide-in-from-bottom-3 flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-5 duration-500 fill-mode-backwards"
@@ -210,47 +273,32 @@ function TopPage() {
         ))}
       </div>
 
-      {/* Rewards (temporarily hidden via SHOW_TOP_REWARDS_UI) */}
-      {SHOW_TOP_REWARDS_UI && (
-      <div className="space-y-3">
-        <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
-            <Gift size={22} />
-          </span>
-          <h2 className="text-xl font-black text-navy sm:text-2xl">الجوائز</h2>
-        </div>
-
-        <div className="grid items-start gap-3 md:grid-cols-3" dir="rtl">
-          {TOP_REWARDS.map((reward) => <PrizeCard key={reward.rank} reward={reward} />)}
-        </div>
-
-        <div className="flex items-center gap-3 rounded-2xl border border-brand/20 bg-brand-soft px-4 py-3 text-brand">
-          <Info size={20} className="shrink-0" />
-          <p className="text-sm font-bold text-navy">{TOP_REWARDS_NOTE}</p>
-        </div>
-      </div>
-      )}
-
-
       {/* Filters */}
       <div className="grid gap-3 rounded-2xl border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
         <FilterSelect
           label="المدينة"
           value={city}
-          options={[{ value: "all", label: "جميع المدن" }, ...cities.map((item) => ({ value: item, label: item }))]}
-          onChange={(value) => updateFilter(() => setCity(value))}
+          options={[
+            { value: "all", label: "جميع المدن" },
+            ...CITIES.map((item) => ({ value: item, label: item })),
+          ]}
+          onChange={setCity}
         />
         <FilterSelect
           label="النوع"
           value={type}
-          options={[{ value: "all", label: "الجميع" }, { value: "رجل", label: "رجل" }, { value: "سيدة", label: "سيدة" }]}
-          onChange={(value) => updateFilter(() => setType(value))}
+          options={[
+            { value: "all", label: "الجميع" },
+            { value: "رجل", label: "رجل" },
+            { value: "سيدة", label: "سيدة" },
+          ]}
+          onChange={setType}
         />
         <FilterSelect
           label="الفترة"
           value={period}
           options={PERIODS.map((item) => ({ value: item.key, label: item.label }))}
-          onChange={(value) => updateFilter(() => setPeriod(value as PeriodKey))}
+          onChange={(value) => setPeriod(value as PeriodKey)}
         />
         <Button
           type="button"
@@ -293,13 +341,6 @@ function TopPage() {
                   </td>
                 </tr>
               ))}
-              {visibleRows.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm font-bold text-navy">
-                    لا توجد نتائج مطابقة للفلاتر
-                  </td>
-                </tr>
-              ) : null}
             </tbody>
           </table>
         </div>
@@ -333,17 +374,12 @@ function TopPage() {
             </div>
           </div>
         ))}
-        {visibleRows.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-card px-4 py-10 text-center text-sm font-bold text-navy">
-            لا توجد نتائج مطابقة للفلاتر
-          </div>
-        ) : null}
       </div>
 
       {/* Pagination */}
       <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-border bg-card p-4 lg:flex-row">
         <p className="text-center text-xs text-muted-foreground sm:text-sm lg:text-right">
-          عرض {rows.length === 0 ? 0 : start + 1} إلى {Math.min(start + perPage, rows.length)} من إجمالي {rows.length} مسوق
+          عرض {start + 1} إلى {Math.min(start + perPage, rows.length)} من إجمالي {rows.length} مسوق
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-2" dir="rtl">
@@ -351,7 +387,7 @@ function TopPage() {
             type="button"
             variant="outline"
             onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-            disabled={currentPage === 1 || rows.length === 0}
+            disabled={currentPage === 1}
             className="h-9 rounded-xl px-3 font-bold text-navy shadow-none hover:bg-brand-soft"
           >
             السابق
@@ -362,7 +398,6 @@ function TopPage() {
               key={page}
               variant={page === currentPage ? "default" : "outline"}
               onClick={() => setCurrentPage(page)}
-              disabled={rows.length === 0}
               aria-label={`الصفحة ${page}`}
               aria-current={page === currentPage ? "page" : undefined}
               className={`h-9 w-9 rounded-full p-0 font-bold shadow-none ${page === currentPage ? "bg-brand text-primary-foreground hover:bg-brand" : "text-navy hover:bg-brand-soft"}`}
@@ -374,7 +409,7 @@ function TopPage() {
             type="button"
             variant="outline"
             onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-            disabled={currentPage === totalPages || rows.length === 0}
+            disabled={currentPage === totalPages}
             className="h-9 rounded-xl px-3 font-bold text-navy shadow-none hover:bg-brand-soft"
           >
             التالي
@@ -393,9 +428,16 @@ function TopPage() {
               }}
               className="h-9 appearance-none rounded-xl border border-border bg-card pr-3 pl-7 text-sm font-bold text-navy outline-none focus:border-brand"
             >
-              {[5, 10, 15].map((count) => <option key={count} value={count}>{count}</option>)}
+              {[5, 10, 15].map((count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
             </select>
-            <ChevronDown size={14} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <ChevronDown
+              size={14}
+              className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
           </div>
           <span>من كل صفحة</span>
         </div>
