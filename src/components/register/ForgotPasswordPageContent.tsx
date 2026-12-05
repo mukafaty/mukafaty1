@@ -4,60 +4,36 @@ import { ArrowLeft, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import workspaceImage from "@/assets/register-workspace.jpg";
-import { supabase } from "@/integrations/supabase/client";
 import { loadLoginEmail } from "@/lib/loginFlow";
 import { unavailableDemoService, useUnavailableAuth } from "@/lib/use-unavailable-auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMPTY_MESSAGE = "الرجاء تعبئة هذا الحقل.";
 const FORMAT_MESSAGE = "الرجاء إدخال بريد إلكتروني صحيح.";
-const FAILED_MESSAGE = "تعذر إرسال رابط الاستعادة حاليًا، يرجى المحاولة لاحقًا.";
-const SUCCESS_MESSAGE = "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني. يرجى التحقق من بريدك.";
 
 export function ForgotPasswordPageContent() {
   useUnavailableAuth();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const stored = loadLoginEmail();
     if (stored) setEmail(stored);
   }, []);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (unavailableDemoService()) return;
-    if (submitting) return;
     const normalized = email.trim().toLowerCase();
     if (normalized.length === 0) {
       setError(EMPTY_MESSAGE);
-      setSuccess(false);
       return;
     }
     if (!EMAIL_PATTERN.test(normalized)) {
       setError(FORMAT_MESSAGE);
-      setSuccess(false);
       return;
     }
     setError(null);
-    setSuccess(false);
-    setSubmitting(true);
-    try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalized, {
-        redirectTo: "https://mukafaty.com/reset-password",
-      });
-      if (resetError) {
-        setError(FAILED_MESSAGE);
-        return;
-      }
-      setSuccess(true);
-    } catch {
-      setError(FAILED_MESSAGE);
-    } finally {
-      setSubmitting(false);
-    }
+    unavailableDemoService();
   }
 
   return (
@@ -82,18 +58,6 @@ export function ForgotPasswordPageContent() {
             </p>
           </div>
 
-          {success ? (
-            <div className="mt-7">
-              <p role="status" className="rounded-[10px] border border-register-input bg-muted/40 px-4 py-4 text-center text-sm font-bold leading-7 text-navy">
-                {SUCCESS_MESSAGE}
-              </p>
-              <div className="pt-5 text-center">
-                <Link to="/login" className="text-sm font-bold text-register-primary transition-colors">
-                  العودة لتسجيل الدخول
-                </Link>
-              </div>
-            </div>
-          ) : (
             <form className="mt-7" noValidate onSubmit={handleSubmit}>
               <label htmlFor="forgot-email" className="mb-2 block text-sm font-bold text-navy">
                 البريد الإلكتروني
@@ -128,8 +92,6 @@ export function ForgotPasswordPageContent() {
 
               <Button
                 type="submit"
-                disabled={submitting}
-                aria-busy={submitting}
                 className="h-14 w-full rounded-[10px] bg-register-primary text-base font-bold text-primary-foreground shadow-none hover:bg-register-primary-hover"
               >
                 إرسال رابط الاستعادة
@@ -142,7 +104,6 @@ export function ForgotPasswordPageContent() {
                 </Link>
               </div>
             </form>
-          )}
         </div>
       </section>
 

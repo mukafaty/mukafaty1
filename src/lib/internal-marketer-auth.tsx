@@ -5,7 +5,7 @@ import { grantSiteAccess } from "./temp-auth";
 const EVENT = "mukafaty:internal-marketer-auth-change";
 let majedAuthed = false;
 
-/** Majed's isolated demo identity; it never creates an admin or Supabase session. */
+/** Majed's isolated demo identity; it never creates an admin or account session. */
 export function verifyMajedCredentials(username: string, password: string) {
   return username === "majed" && password === "majed";
 }

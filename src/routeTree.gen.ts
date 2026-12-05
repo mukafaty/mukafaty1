@@ -42,7 +42,6 @@ import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settin
 import { Route as DashboardTopRouteImport } from './routes/dashboard.top'
 import { Route as InternalMarketerClientsRouteImport } from './routes/internal-marketer.clients'
 import { Route as LoginPasswordRouteImport } from './routes/login_.password'
-import { Route as RShortCodeRouteImport } from './routes/r.$shortCode'
 import { Route as AdminAdsNewRouteImport } from './routes/admin.ads_.new'
 import { Route as AdminExternalMarketersIdRouteImport } from './routes/admin.external-marketers_.$id'
 import { Route as AdminInternalMarketersIdRouteImport } from './routes/admin.internal-marketers_.$id'
@@ -212,11 +211,6 @@ const LoginPasswordRoute = LoginPasswordRouteImport.update({
   path: '/login/password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RShortCodeRoute = RShortCodeRouteImport.update({
-  id: '/r/$shortCode',
-  path: '/r/$shortCode',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminAdsNewRoute = AdminAdsNewRouteImport.update({
   id: '/ads_/new',
   path: '/ads/new',
@@ -267,7 +261,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/top': typeof DashboardTopRoute
   '/internal-marketer/clients': typeof InternalMarketerClientsRoute
   '/login/password': typeof LoginPasswordRoute
-  '/r/$shortCode': typeof RShortCodeRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/admin/ads/new': typeof AdminAdsNewRoute
@@ -304,7 +297,6 @@ export interface FileRoutesByTo {
   '/dashboard/top': typeof DashboardTopRoute
   '/internal-marketer/clients': typeof InternalMarketerClientsRoute
   '/login/password': typeof LoginPasswordRoute
-  '/r/$shortCode': typeof RShortCodeRoute
   '/admin': typeof AdminIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/admin/ads/new': typeof AdminAdsNewRoute
@@ -344,7 +336,6 @@ export interface FileRoutesById {
   '/dashboard/top': typeof DashboardTopRoute
   '/internal-marketer/clients': typeof InternalMarketerClientsRoute
   '/login_/password': typeof LoginPasswordRoute
-  '/r/$shortCode': typeof RShortCodeRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/admin/ads_/new': typeof AdminAdsNewRoute
@@ -385,7 +376,6 @@ export interface FileRouteTypes {
     | '/dashboard/top'
     | '/internal-marketer/clients'
     | '/login/password'
-    | '/r/$shortCode'
     | '/admin/'
     | '/dashboard/'
     | '/admin/ads/new'
@@ -422,7 +412,6 @@ export interface FileRouteTypes {
     | '/dashboard/top'
     | '/internal-marketer/clients'
     | '/login/password'
-    | '/r/$shortCode'
     | '/admin'
     | '/dashboard'
     | '/admin/ads/new'
@@ -461,7 +450,6 @@ export interface FileRouteTypes {
     | '/dashboard/top'
     | '/internal-marketer/clients'
     | '/login_/password'
-    | '/r/$shortCode'
     | '/admin/'
     | '/dashboard/'
     | '/admin/ads_/new'
@@ -486,7 +474,6 @@ export interface RootRouteChildren {
   AdSlugRoute: typeof AdSlugRoute
   InternalMarketerClientsRoute: typeof InternalMarketerClientsRoute
   LoginPasswordRoute: typeof LoginPasswordRoute
-  RShortCodeRoute: typeof RShortCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -722,13 +709,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/r/$shortCode': {
-      id: '/r/$shortCode'
-      path: '/r/$shortCode'
-      fullPath: '/r/$shortCode'
-      preLoaderRoute: typeof RShortCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin/ads_/new': {
       id: '/admin/ads_/new'
       path: '/ads/new'
@@ -828,7 +808,6 @@ const rootRouteChildren: RootRouteChildren = {
   AdSlugRoute: AdSlugRoute,
   InternalMarketerClientsRoute: InternalMarketerClientsRoute,
   LoginPasswordRoute: LoginPasswordRoute,
-  RShortCodeRoute: RShortCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

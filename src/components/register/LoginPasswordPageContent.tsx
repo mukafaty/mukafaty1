@@ -4,9 +4,7 @@ import { ArrowLeft, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import workspaceImage from "@/assets/register-workspace.jpg";
-import { supabase } from "@/integrations/supabase/client";
 import { clearLoginEmail, loadLoginEmail } from "@/lib/loginFlow";
-import { isDemoMode } from "@/lib/auth-mode";
 import { startDemoSession } from "@/lib/demo-auth";
 import { verifyDemoLogin } from "@/lib/demo-auth.functions";
 
@@ -44,31 +42,15 @@ export function LoginPasswordPageContent() {
     setError(null);
     setSubmitting(true);
     try {
-      if (isDemoMode()) {
-        const result = await verifyDemoLogin({ data: { email, password } });
-        if (!result.ok) {
-          setError(WRONG_MESSAGE);
-          setSubmitting(false);
-          return;
-        }
-        startDemoSession();
-        clearLoginEmail();
-        navigate({ to: "/dashboard", replace: true });
-        return;
-      }
-      const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
-      if (authError || !data.session) {
-        const code = (authError as { code?: string } | null)?.code;
-        const status = (authError as { status?: number } | null)?.status;
-        const invalid =
-          code === "invalid_credentials" ||
-          (status === 400 && /invalid login credentials/i.test(authError?.message ?? ""));
-        setError(invalid ? WRONG_MESSAGE : FAILED_MESSAGE);
+      const result = await verifyDemoLogin({ data: { email, password } });
+      if (!result.ok) {
+        setError(WRONG_MESSAGE);
         setSubmitting(false);
         return;
       }
+      startDemoSession();
       clearLoginEmail();
-      navigate({ href: "/dashboard", replace: true });
+      navigate({ to: "/dashboard", replace: true });
     } catch {
       setError(FAILED_MESSAGE);
       setSubmitting(false);

@@ -1,6 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { isDemoMode } from "./auth-mode";
 import { clearDemoSession } from "./demo-auth";
 import { signOut } from "./temp-auth";
 
@@ -11,11 +10,7 @@ export function useMarketerSignOut() {
   return async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
-    if (isDemoMode()) clearDemoSession();
-    else {
-      const { supabase } = await import("@/integrations/supabase/client");
-      await supabase.auth.signOut();
-    }
+    clearDemoSession();
     signOut();
     await navigate({ to: "/", replace: true });
   };

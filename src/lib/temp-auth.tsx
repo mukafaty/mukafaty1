@@ -2,7 +2,7 @@
  * Temporary development gate — IN-MEMORY ONLY.
  * No localStorage / sessionStorage / cookies / cache. The session lives only
  * in this module's memory, so any full page load starts unauthenticated.
- * Replace `verifyCredentials` + the memory store with Supabase Auth later;
+ * Replace `verifyCredentials` + the memory store with a real auth provider later;
  * the rest of the app only depends on `useTempAuth()` / `<RequireAuth>`.
  */
 import { useEffect, useState, type ReactNode } from "react";

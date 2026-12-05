@@ -1,13 +1,10 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { checkEmailRegistered } from "@/lib/emailAvailability.functions";
 import { saveLoginEmail } from "@/lib/loginFlow";
 import { ArrowLeft, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import workspaceImage from "@/assets/register-workspace.jpg";
-import { isDemoMode } from "@/lib/auth-mode";
 import { isDemoEmail } from "@/lib/demo-auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -41,7 +38,6 @@ export function LoginPageContent() {
   const [emailError, setEmailError] = useState(false);
   const [checkError, setCheckError] = useState<null | "missing" | "failed">(null);
   const [checking, setChecking] = useState(false);
-  const checkEmail = useServerFn(checkEmailRegistered);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,10 +52,7 @@ export function LoginPageContent() {
     setCheckError(null);
     setChecking(true);
     try {
-      const { registered } = isDemoMode()
-        ? { registered: isDemoEmail(normalized) }
-        : await checkEmail({ data: { email: normalized } });
-      if (!registered) {
+      if (!isDemoEmail(normalized)) {
         setCheckError("missing");
         return;
       }

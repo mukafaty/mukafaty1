@@ -1,18 +1,16 @@
 import { FormEvent, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import workspaceImage from "@/assets/register-workspace.jpg";
-import { clearRegistrationFlow, loadRegistrationFlow } from "@/lib/registrationFlow";
-import { supabase } from "@/integrations/supabase/client";
+import { loadRegistrationFlow } from "@/lib/registrationFlow";
 import { unavailableDemoService, useUnavailableAuth } from "@/lib/use-unavailable-auth";
 
 const EMPTY_MESSAGE = "الرجاء تعبئة هذا الحقل.";
 const PASSWORD_RULE_MESSAGE = "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل وتحتوي على حرف ورقم.";
 const MISMATCH_MESSAGE = "كلمتا المرور غير متطابقتين.";
 const MISSING_STEPS_MESSAGE = "بيانات التسجيل غير مكتملة. الرجاء البدء من صفحة إنشاء الحساب.";
-const GENERIC_ERROR_MESSAGE = "تعذّر إنشاء الحساب. حاول مرة أخرى.";
 
 const HAS_LETTER = /\p{L}/u;
 const HAS_DIGIT = /\d/;
@@ -33,7 +31,6 @@ function validatePassword(value: string): string | null {
 
 export function PasswordPageContent() {
   useUnavailableAuth();
-  const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -41,13 +38,9 @@ export function PasswordPageContent() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (unavailableDemoService()) return;
-    if (submitting) return;
-
     const nextPasswordError = validatePassword(password);
     const nextConfirmError =
       confirmPassword.length === 0
@@ -67,43 +60,7 @@ export function PasswordPageContent() {
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email: flow.email,
-        password,
-        options: {
-          data: { full_name: flow.full_name, phone: flow.phone },
-        },
-      });
-
-      if (error || !data.user) {
-        setFormError(error?.message ?? GENERIC_ERROR_MESSAGE);
-        setSubmitting(false);
-        return;
-      }
-
-      // The member number and the profile row are generated in the database.
-      if (data.session) {
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("id, member_number, full_name, phone, membership_status")
-          .eq("id", data.user.id)
-          .maybeSingle();
-
-        if (profileError || !profile?.member_number || !profile.full_name || !profile.phone) {
-          setFormError(GENERIC_ERROR_MESSAGE);
-          setSubmitting(false);
-          return;
-        }
-      }
-
-      clearRegistrationFlow();
-      navigate({ href: "/dashboard", replace: true });
-    } catch {
-      setFormError(GENERIC_ERROR_MESSAGE);
-      setSubmitting(false);
-    }
+    unavailableDemoService();
   }
 
   return (
@@ -214,11 +171,9 @@ export function PasswordPageContent() {
 
             <Button
               type="submit"
-              disabled={submitting}
-              aria-busy={submitting}
               className="h-14 w-full rounded-[10px] bg-register-primary text-base font-bold text-primary-foreground shadow-none hover:bg-register-primary-hover"
             >
-              {submitting ? "جارٍ إنشاء الحساب..." : "إنشاء الحساب"}
+              إنشاء الحساب
               <ArrowLeft size={18} />
             </Button>
 

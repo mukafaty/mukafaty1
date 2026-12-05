@@ -1,14 +1,17 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { isDemoMode, UNAVAILABLE_MESSAGE } from "./auth-mode";
 
-export function unavailableDemoService() {
-  if (!isDemoMode()) return false;
+export const UNAVAILABLE_MESSAGE = "هذه الخدمة غير متاحة الآن";
+
+/** Account services are not available in this frontend-only preview. */
+export function unavailableDemoService(): true {
   toast.error(UNAVAILABLE_MESSAGE);
   return true;
 }
 
 /** Direct navigation retains the original form but announces its temporary lock. */
 export function useUnavailableAuth() {
-  useEffect(() => { if (isDemoMode()) toast.error(UNAVAILABLE_MESSAGE); }, []);
+  useEffect(() => {
+    toast.error(UNAVAILABLE_MESSAGE);
+  }, []);
 }

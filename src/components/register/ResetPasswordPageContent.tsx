@@ -1,19 +1,14 @@
-import { FormEvent, useEffect, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { FormEvent, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import workspaceImage from "@/assets/register-workspace.jpg";
-import { supabase } from "@/integrations/supabase/client";
-import { isDemoMode, UNAVAILABLE_MESSAGE } from "@/lib/auth-mode";
-import { unavailableDemoService, useUnavailableAuth } from "@/lib/use-unavailable-auth";
+import { UNAVAILABLE_MESSAGE, unavailableDemoService, useUnavailableAuth } from "@/lib/use-unavailable-auth";
 
 const EMPTY_MESSAGE = "الرجاء تعبئة هذا الحقل.";
 const RULE_MESSAGE = "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل وتحتوي على حرف ورقم.";
 const MISMATCH_MESSAGE = "كلمتا المرور غير متطابقتين.";
-const INVALID_LINK_MESSAGE = "رابط استعادة كلمة المرور غير صالح أو انتهت صلاحيته.";
-const FAILED_MESSAGE = "تعذر تغيير كلمة المرور، يرجى المحاولة مرة أخرى.";
-const SUCCESS_MESSAGE = "تم تغيير كلمة المرور بنجاح.";
 
 const FIELD_BASE =
   "h-[54px] w-full rounded-[10px] border bg-background pr-11 pl-12 text-right text-sm text-navy outline-none transition-colors placeholder:text-muted-foreground/70 focus:ring-2 focus:ring-register-primary/10";
@@ -26,119 +21,24 @@ function validatePassword(v: string): string | null {
   return null;
 }
 
-type Status = "checking" | "ready" | "invalid" | "success";
-
 export function ResetPasswordPageContent() {
   useUnavailableAuth();
-  const navigate = useNavigate();
-  const [status, setStatus] = useState<Status>("checking");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (isDemoMode()) {
-      setStatus("ready");
-      setFormError(UNAVAILABLE_MESSAGE);
-      return;
-    }
-    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const query = new URLSearchParams(window.location.search);
-    if (hash.get("error") || hash.get("error_code") || query.get("error") || query.get("error_code")) {
-      setStatus("invalid");
-      return;
-    }
-    const isRecoveryLink =
-      hash.get("type") === "recovery" || query.get("type") === "recovery" || query.has("code") || query.has("token_hash");
-    if (!isRecoveryLink) {
-      setStatus("invalid");
-      return;
-    }
-
-    let settled = false;
-    const markReady = () => {
-      if (settled) return;
-      settled = true;
-      setStatus("ready");
-    };
-    const markInvalid = () => {
-      if (settled) return;
-      settled = true;
-      setStatus("invalid");
-    };
-
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" && session) markReady();
-    });
-
-    (async () => {
-      try {
-        const tokenHash = query.get("token_hash");
-        const code = query.get("code");
-        if (tokenHash) {
-          const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
-          if (error || !data.session) return markInvalid();
-          return markReady();
-        }
-        if (code) {
-          const { data: existing } = await supabase.auth.getSession();
-          if (!existing.session) {
-            const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-            if (error || !data.session) return markInvalid();
-          }
-          return markReady();
-        }
-        const { data } = await supabase.auth.getSession();
-        if (data.session) markReady();
-      } catch {
-        markInvalid();
-      }
-    })();
-
-    const timer = window.setTimeout(markInvalid, 6000);
-    return () => {
-      sub.subscription.unsubscribe();
-      window.clearTimeout(timer);
-    };
-  }, []);
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (unavailableDemoService()) return;
-    if (submitting || status !== "ready") return;
     const pErr = validatePassword(password);
     const cErr = confirm.length === 0 ? EMPTY_MESSAGE : confirm !== password ? MISMATCH_MESSAGE : null;
     setPasswordError(pErr);
     setConfirmError(cErr);
-    setFormError(null);
     if (pErr || cErr) return;
 
-    setSubmitting(true);
-    try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (!sessionData.session) {
-        setStatus("invalid");
-        return;
-      }
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) {
-        setFormError(FAILED_MESSAGE);
-        return;
-      }
-      await supabase.auth.signOut().catch(() => undefined);
-      window.history.replaceState(null, "", window.location.pathname);
-      setStatus("success");
-      window.setTimeout(() => navigate({ to: "/login", replace: true }), 2000);
-    } catch {
-      setFormError(FAILED_MESSAGE);
-    } finally {
-      setSubmitting(false);
-    }
+    unavailableDemoService();
   }
 
   return (
@@ -154,29 +54,6 @@ export function ResetPasswordPageContent() {
             <p className="mt-2 text-base leading-7 text-muted-foreground sm:text-lg">أدخل كلمة المرور الجديدة لحسابك.</p>
           </div>
 
-          {status === "checking" && <div className="mt-7 min-h-24" aria-busy="true" />}
-
-          {status === "invalid" && (
-            <div className="mt-7">
-              <p role="alert" className="rounded-[10px] border border-destructive/40 bg-muted/40 px-4 py-4 text-center text-sm font-bold leading-7 text-destructive">
-                {INVALID_LINK_MESSAGE}
-              </p>
-              <Button asChild className="mt-5 h-14 w-full rounded-[10px] bg-register-primary text-base font-bold text-primary-foreground shadow-none hover:bg-register-primary-hover">
-                <Link to="/forgot-password">
-                  طلب رابط جديد
-                  <ArrowLeft size={18} />
-                </Link>
-              </Button>
-            </div>
-          )}
-
-          {status === "success" && (
-            <p role="status" className="mt-7 rounded-[10px] border border-register-input bg-muted/40 px-4 py-4 text-center text-sm font-bold leading-7 text-navy">
-              {SUCCESS_MESSAGE}
-            </p>
-          )}
-
-          {status === "ready" && (
             <form className="mt-7" noValidate onSubmit={handleSubmit}>
               <label htmlFor="reset-password" className="mb-2 block text-sm font-bold text-navy">كلمة المرور الجديدة</label>
               <div className="relative">
@@ -220,14 +97,13 @@ export function ResetPasswordPageContent() {
                 {confirmError && <p role="alert" className="text-sm font-medium text-destructive">{confirmError}</p>}
               </div>
 
-              {formError && <p role="alert" className="pb-3 text-center text-sm font-medium text-destructive">{formError}</p>}
+              <p role="alert" className="pb-3 text-center text-sm font-medium text-destructive">{UNAVAILABLE_MESSAGE}</p>
 
-              <Button type="submit" disabled={submitting} aria-busy={submitting} className="mt-2 h-14 w-full rounded-[10px] bg-register-primary text-base font-bold text-primary-foreground shadow-none hover:bg-register-primary-hover">
+              <Button type="submit" className="mt-2 h-14 w-full rounded-[10px] bg-register-primary text-base font-bold text-primary-foreground shadow-none hover:bg-register-primary-hover">
                 حفظ كلمة المرور الجديدة
                 <ArrowLeft size={18} />
               </Button>
             </form>
-          )}
         </div>
       </section>
 

@@ -1,4 +1,4 @@
-/** Public demonstration identities only; never Supabase users or access tokens. */
+/** Public demonstration identities only; never real users or access tokens. */
 export const DEMO_ACCOUNT = Object.freeze({
   name: "أحمد السبيعي",
   email: "demo@gmail.com",
