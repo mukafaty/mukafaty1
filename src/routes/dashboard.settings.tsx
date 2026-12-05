@@ -69,9 +69,6 @@ function FieldError({ message }: { message?: string | undefined }) {
   return <p className="mt-1.5 text-xs font-semibold text-destructive">{message}</p>;
 }
 
-
-const STORAGE_KEY = "mukafaty:settings";
-
 /** يستخدم دالة جلب من طبقة الـ lookups (قابلة للاستبدال بقاعدة البيانات). */
 function useLookup(loader: () => Promise<LookupItem[]>) {
   const [items, setItems] = useState<LookupItem[]>([]);
@@ -89,16 +86,25 @@ function useLookup(loader: () => Promise<LookupItem[]>) {
 }
 
 const socialPlatforms = [
-  { key: "instagram", label: "Instagram", icon: InstagramColorIcon, prefix: "https://instagram.com/" },
+  {
+    key: "instagram",
+    label: "Instagram",
+    icon: InstagramColorIcon,
+    prefix: "https://instagram.com/",
+  },
   { key: "x", label: "X (Twitter)", icon: XColorIcon, prefix: "https://x.com/" },
   { key: "facebook", label: "Facebook", icon: FacebookColorIcon, prefix: "https://facebook.com/" },
   { key: "snapchat", label: "Snapchat", icon: SnapchatColorIcon, prefix: "https://snapchat.com/" },
   { key: "tiktok", label: "TikTok", icon: TiktokColorIcon, prefix: "https://tiktok.com/" },
   { key: "youtube", label: "YouTube", icon: YoutubeColorIcon, prefix: "https://youtube.com/" },
-  { key: "linkedin", label: "LinkedIn", icon: LinkedinColorIcon, prefix: "https://linkedin.com/in/" },
+  {
+    key: "linkedin",
+    label: "LinkedIn",
+    icon: LinkedinColorIcon,
+    prefix: "https://linkedin.com/in/",
+  },
   { key: "website", label: "الموقع الشخصي (اختياري)", icon: WebsiteColorIcon, prefix: "https://" },
 ] as const;
-
 
 const sectionLinks = [
   { id: "personal-data", label: "البيانات الشخصية" },
@@ -106,30 +112,6 @@ const sectionLinks = [
   { id: "financial-data", label: "البيانات المالية" },
   { id: "social-links", label: "الروابط الشخصية" },
 ];
-
-type Stored = {
-  personal?: Record<string, string>;
-  avatar?: string;
-  loginEmail?: string;
-  payoutMethod?: "bank" | "cash";
-  financial?: Record<string, string>;
-  socials?: Record<string, string>;
-};
-
-function readStored(): Stored {
-  if (typeof window === "undefined") return {};
-  try {
-    return JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}") as Stored;
-  } catch {
-    return {};
-  }
-}
-
-function persist(patch: Stored) {
-  if (typeof window === "undefined") return;
-  const next = { ...readStored(), ...patch };
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-}
 
 function scrollToSection(id: string) {
   const el = document.getElementById(id);
@@ -181,7 +163,7 @@ function SettingsPage() {
   });
   const [passwords, setPasswords] = useState({ current: "", next: "", confirm: "" });
 
-  const [loginEmail, setLoginEmail] = useState("ahmed.alsobai@example.com");
+  const loginEmail = "ahmed.alsobai@example.com";
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const [emailForm, setEmailForm] = useState({ next: "", confirm: "" });
 
@@ -212,23 +194,10 @@ function SettingsPage() {
     return found;
   };
 
-
-  // استرجاع البيانات المحفوظة محليًا
-  useEffect(() => {
-    const stored = readStored();
-    if (stored.personal) setPersonal((p) => ({ ...p, ...stored.personal }));
-    if (stored.avatar) setAvatar(stored.avatar);
-    if (stored.loginEmail) setLoginEmail(stored.loginEmail);
-    if (stored.payoutMethod) setPayoutMethod(stored.payoutMethod);
-    if (stored.financial) setFinancial((f) => ({ ...f, ...stored.financial }));
-    if (stored.socials) setSocials(stored.socials);
-  }, []);
-
   const setPersonalField = (key: keyof typeof personal, value: string) => {
     clearError(key);
     setPersonal((prev) => ({ ...prev, [key]: value }));
   };
-
 
   const handleAvatarFile = (file: File | undefined) => {
     if (!file) return;
@@ -241,13 +210,17 @@ function SettingsPage() {
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => {
-      const url = String(reader.result);
-      setAvatar(url);
-      persist({ avatar: url });
-      toast.success("تم تغيير الصورة الشخصية بنجاح.");
-    };
+    reader.onload = () => setAvatar(String(reader.result));
     reader.readAsDataURL(file);
+  };
+
+  // التحقق في المتصفح فقط؛ الحفظ الفعلي يتم لاحقًا عبر الخادم.
+  const showErrors = (found: Record<string, string>, keys: string[]) => {
+    setErrors((prev) => {
+      const next = { ...prev };
+      keys.forEach((k) => delete next[k]);
+      return { ...next, ...found };
+    });
   };
 
   const savePersonal = () => {
@@ -261,44 +234,20 @@ function SettingsPage() {
       city: personal.city,
       email: personal.email,
     });
-    if (Object.keys(found).length) {
-      setErrors((prev) => ({ ...prev, ...found }));
-      return;
-    }
-    if (personal.email && !/^\S+@\S+\.\S+$/.test(personal.email)) {
-      toast.error("صيغة البريد الإلكتروني غير صحيحة.");
-      return;
-    }
-    if (personal.phone && !/^05\d{8}$/.test(personal.phone.replace(/\s/g, ""))) {
-      toast.error("رقم الجوال يجب أن يبدأ بـ 05 ويكون 10 أرقام.");
-      return;
-    }
-    persist({ personal });
-    toast.success("تم حفظ البيانات الشخصية بنجاح.");
+    if (!found["email"] && !/^\S+@\S+\.\S+$/.test(personal.email))
+      found["email"] = "صيغة البريد الإلكتروني غير صحيحة.";
+    if (!found["phone"] && !/^05\d{8}$/.test(personal.phone.replace(/\s/g, "")))
+      found["phone"] = "رقم الجوال يجب أن يبدأ بـ 05 ويكون 10 أرقام.";
+    showErrors(found, Object.keys(personal));
   };
 
   const confirmEmailChange = () => {
-    const found = collectRequired({
-      newEmail: emailForm.next,
-      confirmEmail: emailForm.confirm,
-    });
-    if (Object.keys(found).length) {
-      setErrors((prev) => ({ ...prev, ...found }));
-      return;
-    }
-    if (!/^\S+@\S+\.\S+$/.test(emailForm.next)) {
-      toast.error("صيغة البريد الإلكتروني الجديد غير صحيحة.");
-      return;
-    }
-    if (emailForm.next !== emailForm.confirm) {
-      toast.error("البريد الإلكتروني الجديد وتأكيده غير متطابقين.");
-      return;
-    }
-    setLoginEmail(emailForm.next);
-    persist({ loginEmail: emailForm.next });
-    setEmailForm({ next: "", confirm: "" });
-    setEmailDialogOpen(false);
-    toast.success("تم تغيير البريد الإلكتروني بنجاح.");
+    const found = collectRequired({ newEmail: emailForm.next, confirmEmail: emailForm.confirm });
+    if (!found["newEmail"] && !/^\S+@\S+\.\S+$/.test(emailForm.next))
+      found["newEmail"] = "صيغة البريد الإلكتروني الجديد غير صحيحة.";
+    if (!found["newEmail"] && !found["confirmEmail"] && emailForm.next !== emailForm.confirm)
+      found["confirmEmail"] = "البريد الإلكتروني الجديد وتأكيده غير متطابقين.";
+    showErrors(found, ["newEmail", "confirmEmail"]);
   };
 
   const changePassword = () => {
@@ -307,52 +256,32 @@ function SettingsPage() {
       "pwd-next": passwords.next,
       "pwd-confirm": passwords.confirm,
     });
-    if (Object.keys(found).length) {
-      setErrors((prev) => ({ ...prev, ...found }));
-      return;
-    }
-    if (passwords.next.length < 8) {
-      toast.error("كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.");
-      return;
-    }
-    if (passwords.next !== passwords.confirm) {
-      toast.error("كلمة المرور الجديدة وتأكيدها غير متطابقين.");
-      return;
-    }
-    setPasswords({ current: "", next: "", confirm: "" });
-    toast.success("تم تغيير كلمة المرور بنجاح.");
+    if (!found["pwd-next"] && passwords.next.length < 8)
+      found["pwd-next"] = "كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.";
+    if (!found["pwd-next"] && !found["pwd-confirm"] && passwords.next !== passwords.confirm)
+      found["pwd-confirm"] = "كلمة المرور الجديدة وتأكيدها غير متطابقين.";
+    showErrors(found, ["pwd-current", "pwd-next", "pwd-confirm"]);
   };
 
   const saveFinancial = () => {
-    if (payoutMethod === "bank") {
-      const found = collectRequired({
-        beneficiary: financial.beneficiary,
-        bank: financial.bank,
-        iban: financial.iban,
-        ibanConfirm: financial.ibanConfirm,
-      });
-      if (Object.keys(found).length) {
-        setErrors((prev) => ({ ...prev, ...found }));
-        return;
-      }
-      const iban = financial.iban.replace(/\s/g, "").toUpperCase();
-      if (!/^SA\d{22}$/.test(iban)) {
-        toast.error("رقم الآيبان غير صحيح (يبدأ بـ SA ويتكون من 24 خانة).");
-        return;
-      }
-      if (iban !== financial.ibanConfirm.replace(/\s/g, "").toUpperCase()) {
-        toast.error("رقم الآيبان وتأكيده غير متطابقين.");
-        return;
-      }
-    }
-    persist({ payoutMethod, financial });
-    toast.success("تم حفظ البيانات المالية بنجاح.");
-  };
-
-
-  const saveSocials = () => {
-    persist({ socials });
-    toast.success("تم حفظ الروابط الشخصية بنجاح.");
+    const keys = ["beneficiary", "bank", "iban", "ibanConfirm"];
+    if (payoutMethod !== "bank") return showErrors({}, keys);
+    const found = collectRequired({
+      beneficiary: financial.beneficiary,
+      bank: financial.bank,
+      iban: financial.iban,
+      ibanConfirm: financial.ibanConfirm,
+    });
+    const iban = financial.iban.replace(/\s/g, "").toUpperCase();
+    if (!found["iban"] && !/^SA\d{22}$/.test(iban))
+      found["iban"] = "رقم الآيبان غير صحيح (يبدأ بـ SA ويتكون من 24 خانة).";
+    if (
+      !found["iban"] &&
+      !found["ibanConfirm"] &&
+      iban !== financial.ibanConfirm.replace(/\s/g, "").toUpperCase()
+    )
+      found["ibanConfirm"] = "رقم الآيبان وتأكيده غير متطابقين.";
+    showErrors(found, keys);
   };
 
   return (
@@ -387,7 +316,10 @@ function SettingsPage() {
           <div className="min-w-0 flex-1 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div>
-                <Label className={labelClass} htmlFor="firstName">الاسم الأول<Req /></Label>
+                <Label className={labelClass} htmlFor="firstName">
+                  الاسم الأول
+                  <Req />
+                </Label>
                 <Input
                   id="firstName"
                   value={personal.firstName}
@@ -397,7 +329,10 @@ function SettingsPage() {
                 <FieldError message={err("firstName")} />
               </div>
               <div>
-                <Label className={labelClass} htmlFor="lastName">اسم العائلة<Req /></Label>
+                <Label className={labelClass} htmlFor="lastName">
+                  اسم العائلة
+                  <Req />
+                </Label>
                 <Input
                   id="lastName"
                   value={personal.lastName}
@@ -407,7 +342,9 @@ function SettingsPage() {
                 <FieldError message={err("lastName")} />
               </div>
               <div>
-                <Label className={labelClass} htmlFor="membership">رقم العضوية</Label>
+                <Label className={labelClass} htmlFor="membership">
+                  رقم العضوية
+                </Label>
                 <Input
                   id="membership"
                   value="MK-MAR-0001"
@@ -418,7 +355,10 @@ function SettingsPage() {
               </div>
 
               <div>
-                <Label className={labelClass} htmlFor="gender">الجنس<Req /></Label>
+                <Label className={labelClass} htmlFor="gender">
+                  الجنس
+                  <Req />
+                </Label>
                 <select
                   id="gender"
                   className={`${selectClass} ${err("gender") ? errorRing : ""}`}
@@ -431,7 +371,10 @@ function SettingsPage() {
                 <FieldError message={err("gender")} />
               </div>
               <div>
-                <Label className={labelClass} htmlFor="birthDate">تاريخ الميلاد<Req /></Label>
+                <Label className={labelClass} htmlFor="birthDate">
+                  تاريخ الميلاد
+                  <Req />
+                </Label>
                 <Input
                   id="birthDate"
                   type="date"
@@ -442,7 +385,10 @@ function SettingsPage() {
                 <FieldError message={err("birthDate")} />
               </div>
               <div>
-                <Label className={labelClass} htmlFor="nationality">الجنسية<Req /></Label>
+                <Label className={labelClass} htmlFor="nationality">
+                  الجنسية
+                  <Req />
+                </Label>
                 <select
                   id="nationality"
                   className={`${selectClass} ${err("nationality") ? errorRing : ""}`}
@@ -451,14 +397,19 @@ function SettingsPage() {
                 >
                   <option value="">اختر الجنسية</option>
                   {nationalities.map((item) => (
-                    <option key={item.id} value={item.id}>{item.name}</option>
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
                   ))}
                 </select>
                 <FieldError message={err("nationality")} />
               </div>
 
               <div>
-                <Label className={labelClass} htmlFor="phone">رقم الجوال<Req /></Label>
+                <Label className={labelClass} htmlFor="phone">
+                  رقم الجوال
+                  <Req />
+                </Label>
                 <Input
                   id="phone"
                   inputMode="tel"
@@ -470,7 +421,10 @@ function SettingsPage() {
                 <FieldError message={err("phone")} />
               </div>
               <div>
-                <Label className={labelClass} htmlFor="city">المدينة<Req /></Label>
+                <Label className={labelClass} htmlFor="city">
+                  المدينة
+                  <Req />
+                </Label>
                 <select
                   id="city"
                   className={`${selectClass} ${err("city") ? errorRing : ""}`}
@@ -479,13 +433,18 @@ function SettingsPage() {
                 >
                   <option value="">اختر المدينة</option>
                   {cities.map((item) => (
-                    <option key={item.id} value={item.id}>{item.name}</option>
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
                   ))}
                 </select>
                 <FieldError message={err("city")} />
               </div>
               <div>
-                <Label className={labelClass} htmlFor="email">البريد الإلكتروني<Req /></Label>
+                <Label className={labelClass} htmlFor="email">
+                  البريد الإلكتروني
+                  <Req />
+                </Label>
                 <Input
                   id="email"
                   type="email"
@@ -496,11 +455,12 @@ function SettingsPage() {
                 />
                 <FieldError message={err("email")} />
               </div>
-
             </div>
 
             <div>
-              <Label className={labelClass} htmlFor="referralSource">وسيلة المعرفة</Label>
+              <Label className={labelClass} htmlFor="referralSource">
+                وسيلة المعرفة
+              </Label>
               <select
                 id="referralSource"
                 className={selectClass}
@@ -509,7 +469,9 @@ function SettingsPage() {
               >
                 <option value="">اختر وسيلة المعرفة</option>
                 {referralSources.map((item) => (
-                  <option key={item.id} value={item.id}>{item.name}</option>
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -565,7 +527,9 @@ function SettingsPage() {
         <SectionHeading icon={Lock} title="بيانات الدخول" />
 
         <div className="space-y-2">
-          <Label className={labelClass} htmlFor="loginEmail">البريد الإلكتروني لتسجيل الدخول</Label>
+          <Label className={labelClass} htmlFor="loginEmail">
+            البريد الإلكتروني لتسجيل الدخول
+          </Label>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
             <Input
               id="loginEmail"
@@ -574,11 +538,7 @@ function SettingsPage() {
               readOnly
               className="h-11 flex-1 rounded-xl"
             />
-            <Button
-              type="button"
-              className={saveBtnClass}
-              onClick={() => setEmailDialogOpen(true)}
-            >
+            <Button type="button" className={saveBtnClass} onClick={() => setEmailDialogOpen(true)}>
               <Mail size={16} />
               تغيير البريد الإلكتروني
             </Button>
@@ -588,12 +548,27 @@ function SettingsPage() {
         <h3 className="mb-3 mt-6 text-base font-extrabold text-navy">كلمة المرور</h3>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { key: "current" as const, label: "كلمة المرور الحالية", placeholder: "أدخل كلمة المرور الحالية" },
-            { key: "next" as const, label: "كلمة المرور الجديدة", placeholder: "أدخل كلمة المرور الجديدة" },
-            { key: "confirm" as const, label: "تأكيد كلمة المرور الجديدة", placeholder: "أعد إدخال كلمة المرور الجديدة" },
+            {
+              key: "current" as const,
+              label: "كلمة المرور الحالية",
+              placeholder: "أدخل كلمة المرور الحالية",
+            },
+            {
+              key: "next" as const,
+              label: "كلمة المرور الجديدة",
+              placeholder: "أدخل كلمة المرور الجديدة",
+            },
+            {
+              key: "confirm" as const,
+              label: "تأكيد كلمة المرور الجديدة",
+              placeholder: "أعد إدخال كلمة المرور الجديدة",
+            },
           ].map((field) => (
             <div key={field.key}>
-              <Label className={labelClass} htmlFor={`pwd-${field.key}`}>{field.label}<Req /></Label>
+              <Label className={labelClass} htmlFor={`pwd-${field.key}`}>
+                {field.label}
+                <Req />
+              </Label>
               <div className="relative">
                 <Input
                   id={`pwd-${field.key}`}
@@ -619,7 +594,6 @@ function SettingsPage() {
               </div>
               <FieldError message={err(`pwd-${field.key}`)} />
             </div>
-
           ))}
         </div>
 
@@ -639,7 +613,10 @@ function SettingsPage() {
         <div className="grid gap-3 sm:grid-cols-2">
           {[
             { value: "bank" as const, label: "تحويل بنكي لحسابك الشخصي" },
-            { value: "cash" as const, label: "استلامها كاش من أحد فروع شركة مهارات للتقنية وتنمية الموارد البشرية" },
+            {
+              value: "cash" as const,
+              label: "استلامها كاش من أحد فروع شركة مهارات للتقنية وتنمية الموارد البشرية",
+            },
           ].map((option) => (
             <label
               key={option.value}
@@ -663,7 +640,10 @@ function SettingsPage() {
         {payoutMethod === "bank" && (
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
-              <Label className={labelClass} htmlFor="beneficiary">اسم المستفيد الثلاثي<Req /></Label>
+              <Label className={labelClass} htmlFor="beneficiary">
+                اسم المستفيد الثلاثي
+                <Req />
+              </Label>
               <Input
                 id="beneficiary"
                 value={financial.beneficiary}
@@ -677,7 +657,10 @@ function SettingsPage() {
               <FieldError message={err("beneficiary")} />
             </div>
             <div>
-              <Label className={labelClass} htmlFor="bank">اسم البنك<Req /></Label>
+              <Label className={labelClass} htmlFor="bank">
+                اسم البنك
+                <Req />
+              </Label>
               <select
                 id="bank"
                 className={`${selectClass} ${err("bank") ? errorRing : ""}`}
@@ -689,13 +672,18 @@ function SettingsPage() {
               >
                 <option value="">اختر البنك</option>
                 {banks.map((item) => (
-                  <option key={item.id} value={item.id}>{item.name}</option>
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
                 ))}
               </select>
               <FieldError message={err("bank")} />
             </div>
             <div>
-              <Label className={labelClass} htmlFor="iban">رقم الآيبان (IBAN)<Req /></Label>
+              <Label className={labelClass} htmlFor="iban">
+                رقم الآيبان (IBAN)
+                <Req />
+              </Label>
               <Input
                 id="iban"
                 dir="ltr"
@@ -710,7 +698,10 @@ function SettingsPage() {
               <FieldError message={err("iban")} />
             </div>
             <div>
-              <Label className={labelClass} htmlFor="ibanConfirm">تأكيد رقم الآيبان (IBAN)<Req /></Label>
+              <Label className={labelClass} htmlFor="ibanConfirm">
+                تأكيد رقم الآيبان (IBAN)
+                <Req />
+              </Label>
               <Input
                 id="ibanConfirm"
                 dir="ltr"
@@ -724,7 +715,6 @@ function SettingsPage() {
               />
               <FieldError message={err("ibanConfirm")} />
             </div>
-
           </div>
         )}
 
@@ -768,7 +758,9 @@ function SettingsPage() {
                   onChange={(e) =>
                     setSocials((prev) => ({ ...prev, [platform.key]: e.target.value }))
                   }
-                  placeholder={platform.key === "website" ? "أدخل رابط الموقع" : "أدخل اسم المستخدم"}
+                  placeholder={
+                    platform.key === "website" ? "أدخل رابط الموقع" : "أدخل اسم المستخدم"
+                  }
                   aria-label={`اسم المستخدم في ${platform.label}`}
                   className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-4 text-left text-sm text-navy outline-none transition-colors placeholder:text-left placeholder:text-muted-foreground focus:border-brand"
                 />
@@ -805,9 +797,8 @@ function SettingsPage() {
           })}
         </div>
 
-
         <div className="mt-6 flex justify-end">
-          <Button type="button" className={saveBtnClass} onClick={saveSocials}>
+          <Button type="button" className={saveBtnClass}>
             <Save size={16} />
             حفظ التغييرات
           </Button>
@@ -840,11 +831,22 @@ function SettingsPage() {
 
             <div className="space-y-4">
               <div>
-                <Label className={labelClass} htmlFor="currentEmail">البريد الحالي</Label>
-                <Input id="currentEmail" value={loginEmail} readOnly disabled className="h-11 rounded-xl bg-muted" />
+                <Label className={labelClass} htmlFor="currentEmail">
+                  البريد الحالي
+                </Label>
+                <Input
+                  id="currentEmail"
+                  value={loginEmail}
+                  readOnly
+                  disabled
+                  className="h-11 rounded-xl bg-muted"
+                />
               </div>
               <div>
-                <Label className={labelClass} htmlFor="newEmail">البريد الإلكتروني الجديد<Req /></Label>
+                <Label className={labelClass} htmlFor="newEmail">
+                  البريد الإلكتروني الجديد
+                  <Req />
+                </Label>
                 <Input
                   id="newEmail"
                   type="email"
@@ -859,7 +861,10 @@ function SettingsPage() {
                 <FieldError message={err("newEmail")} />
               </div>
               <div>
-                <Label className={labelClass} htmlFor="confirmEmail">تأكيد البريد الإلكتروني الجديد<Req /></Label>
+                <Label className={labelClass} htmlFor="confirmEmail">
+                  تأكيد البريد الإلكتروني الجديد
+                  <Req />
+                </Label>
                 <Input
                   id="confirmEmail"
                   type="email"
