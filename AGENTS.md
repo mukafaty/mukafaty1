@@ -26,3 +26,5 @@
 - /admin/interests assignment dropdown uses `INTERNAL_ASSIGNMENT_MARKETERS` (10 IDs, shared with the team preview IDs) while other internal-marketer pages keep `INTERNAL_MARKETERS`; this scopes the list change to that page.
 - The leaderboard preview keeps dropdown state independent of its fixed mock rankings, summaries, and pagination so handoff controls cannot change displayed data.
 - Login's Google control is a native disabled presentation button with a local opacity override; keep email sign-in independent so frontend handoff cannot initiate OAuth.
+
+- Demo account password verification runs in a server function (`src/lib/demo-auth.server.ts`); the browser only stores the session marker after the server confirms, so the password never ships in client code.

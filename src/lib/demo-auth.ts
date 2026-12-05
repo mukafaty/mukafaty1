@@ -14,10 +14,6 @@ export function isDemoEmail(email: string) {
   return email.trim().toLowerCase() === DEMO_ACCOUNT.email;
 }
 
-export function verifyDemoCredentials(email: string, password: string) {
-  return isDemoEmail(email) && password === "demo2026";
-}
-
 export function readDemoSession(storage: Pick<Storage, "getItem">): DemoSession | null {
   try {
     const raw = storage.getItem(DEMO_SESSION_KEY);
@@ -41,8 +37,8 @@ export function getDemoSession() {
   }
 }
 
-export function startDemoSession(email: string, password: string) {
-  if (!verifyDemoCredentials(email, password)) return false;
+/** Call only after the server confirmed the demo credentials. */
+export function startDemoSession() {
   window.localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify({ kind: "external-demo", memberNumber: "MK0001" }));
   window.dispatchEvent(new Event(DEMO_AUTH_EVENT));
   return true;

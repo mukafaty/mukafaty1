@@ -1,16 +1,18 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { AUTH_MODE } from "./auth-mode";
-import { DEMO_ACCOUNT, DEMO_SESSION_KEY, isDemoEmail, readDemoSession, verifyDemoCredentials } from "./demo-auth";
+import { DEMO_ACCOUNT, DEMO_SESSION_KEY, isDemoEmail, readDemoSession } from "./demo-auth";
+import { verifyDemoCredentials } from "./demo-auth.server";
 
 test("external marketer authentication defaults to demo", () => {
   assert.equal(AUTH_MODE, "demo");
 });
 
 test("the fixed demo credentials authenticate without creating an account", () => {
-  assert.equal(verifyDemoCredentials("demo@gmail.com", "demo2026"), true);
+  assert.equal(verifyDemoCredentials("demo@gmail.com", "demo"), true);
+  assert.equal(verifyDemoCredentials("demo@gmail.com", "demo2026"), false);
   assert.equal(verifyDemoCredentials("demo@gmail.com", "wrong"), false);
-  assert.equal(verifyDemoCredentials("other@gmail.com", "demo2026"), false);
+  assert.equal(verifyDemoCredentials("other@gmail.com", "demo"), false);
   assert.equal(verifyDemoCredentials("555", "555"), false);
   assert.equal(verifyDemoCredentials("666", "666"), false);
 });

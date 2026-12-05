@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { clearLoginEmail, loadLoginEmail } from "@/lib/loginFlow";
 import { isDemoMode } from "@/lib/auth-mode";
 import { startDemoSession } from "@/lib/demo-auth";
+import { verifyDemoLogin } from "@/lib/demo-auth.functions";
 
 const EMPTY_MESSAGE = "الرجاء تعبئة هذا الحقل.";
 const WRONG_MESSAGE = "كلمة المرور غير صحيحة.";
@@ -44,11 +45,13 @@ export function LoginPasswordPageContent() {
     setSubmitting(true);
     try {
       if (isDemoMode()) {
-        if (!startDemoSession(email, password)) {
+        const result = await verifyDemoLogin({ data: { email, password } });
+        if (!result.ok) {
           setError(WRONG_MESSAGE);
           setSubmitting(false);
           return;
         }
+        startDemoSession();
         clearLoginEmail();
         navigate({ to: "/dashboard", replace: true });
         return;
