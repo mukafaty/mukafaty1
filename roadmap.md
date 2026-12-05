@@ -234,3 +234,7 @@
 - [x] إبقاء البحث والقوائم الأربع محليًا دون تغيير بيانات الفريق أو العملاء أو الصفوف الموسعة
 - [x] تعطيل تصدير Excel مع الحفاظ على مظهره وحذف منطق البحث والتصفية والتصدير
 - [x] التحقق من ثبات البيانات وفتح وإغلاق عملاء كل مسوق وتشغيل الفحوصات المتاحة
+
+## New-ad footer handoff (/admin/ads/new)
+- [x] Disable publish, preview and draft with blue hover; remove their obsolete logic and temporary-save message while preserving form and cancellation.
+- [x] Verify disabled actions, blue hover, inline media preview and cancellation in the browser; page lint, 139 tests and automatic build passed.
