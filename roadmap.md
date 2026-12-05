@@ -238,3 +238,7 @@
 ## New-ad footer handoff (/admin/ads/new)
 - [x] Disable publish, preview and draft with blue hover; remove their obsolete logic and temporary-save message while preserving form and cancellation.
 - [x] Verify disabled actions, blue hover, inline media preview and cancellation in the browser; page lint, 139 tests and automatic build passed.
+
+## Login Google-button handoff
+- [x] Disable Google locally at full opacity, remove unused OAuth code, and preserve email sign-in.
+- [x] Verify original colors/full opacity, inert mouse/touch/keyboard interactions with no requests or notifications, email validation and demo-email password navigation; 139 tests, page lint and automatic build passed.
