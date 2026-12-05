@@ -123,9 +123,9 @@ export function RegisterPageContent() {
             </div>
 
             <Button
-              type="submit"
+              type="button"
               disabled
-              className="h-14 w-full rounded-[10px] bg-register-primary text-base font-bold text-primary-foreground shadow-none hover:bg-register-primary-hover"
+              className="h-14 w-full rounded-[10px] bg-register-primary text-base font-bold text-primary-foreground shadow-none disabled:opacity-100 hover:bg-register-primary-hover"
             >
               ابدأ رحلة المكافآت
               <ArrowLeft size={18} />
@@ -142,7 +142,7 @@ export function RegisterPageContent() {
             type="button"
             variant="outline"
             disabled
-            className="h-14 w-full rounded-[10px] border-register-input bg-background text-base font-bold text-navy shadow-none transition-colors duration-200 hover:border-register-danger hover:bg-background hover:text-register-danger"
+            className="h-14 w-full rounded-[10px] border-register-input bg-background text-base font-bold text-navy shadow-none disabled:opacity-100 transition-colors duration-200 hover:border-register-danger hover:bg-background hover:text-register-danger"
           >
             <GoogleMark />
             سجل بحساب جوجل
