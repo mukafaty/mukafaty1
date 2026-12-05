@@ -1,15 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Megaphone } from "lucide-react";
-import {
-  adsPrograms,
-  matchesCity,
-  AUDIENCES,
-  CITY_OPTIONS,
-  KINDS,
-  MODES,
-  SORTS,
-} from "@/data/adsPrograms";
+import { adsPrograms, AUDIENCES, CITY_OPTIONS, KINDS, MODES, SORTS } from "@/data/adsPrograms";
 import { AdsFilters, type FiltersState } from "@/components/dashboard/ads/AdsFilters";
 import { AdsGrid } from "@/components/dashboard/ads/AdsGrid";
 
@@ -43,38 +35,7 @@ function AdsPage() {
 
   const hasActiveFilters = Object.values(filters).some((v) => v !== "");
 
-  const handleFiltersChange = (next: FiltersState) => {
-    setFilters(next);
-    setPage(1);
-  };
-
-  const handleClear = () => {
-    setFilters(INITIAL);
-    setPage(1);
-  };
-
-  const programs = useMemo(() => {
-    const q = filters.q.trim();
-    const list = adsPrograms.filter(
-      (p) =>
-        (!q || p.programName.includes(q)) &&
-        matchesCity(p.city, filters.city) &&
-        (!filters.kind || p.programType === filters.kind) &&
-        (!filters.mode || p.mode === filters.mode) &&
-        (!filters.audience || p.targetAudience === filters.audience),
-    );
-
-    if (filters.sort === "جديد") {
-      return list.filter((p) => p.isNew);
-    }
-    if (filters.sort === "الأحدث") {
-      return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    }
-    if (filters.sort === "الأعلى عمولة") {
-      return [...list].sort((a, b) => (b.cashCommission ?? -1) - (a.cashCommission ?? -1));
-    }
-    return list;
-  }, [filters]);
+  const handleClear = () => setFilters(INITIAL);
 
   return (
     <section className="animate-in fade-in slide-in-from-bottom-2 space-y-5 duration-500">
@@ -92,7 +53,7 @@ function AdsPage() {
 
       <AdsFilters
         value={filters}
-        onChange={handleFiltersChange}
+        onChange={setFilters}
         onClear={handleClear}
         hasActiveFilters={hasActiveFilters}
         cities={CITY_OPTIONS}
@@ -102,7 +63,7 @@ function AdsPage() {
         sorts={SORTS}
       />
 
-      <AdsGrid programs={programs} page={page} onPageChange={setPage} onReset={handleClear} />
+      <AdsGrid programs={adsPrograms} page={page} onPageChange={setPage} />
     </section>
   );
 }
