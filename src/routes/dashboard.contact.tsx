@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, Send, Upload, CheckCircle, X, ChevronDown } from "lucide-react";
+import { Mail, Send, Upload, X, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,23 +49,79 @@ const initialForm: FormState = {
   file: null,
 };
 
+type ValidatedField = "name" | "email" | "phone" | "inquiryType" | "subject" | "message";
+type FieldErrors = Partial<Record<ValidatedField | "file", string | undefined>>;
+
+const validatedFields: ValidatedField[] = [
+  "name",
+  "email",
+  "phone",
+  "inquiryType",
+  "subject",
+  "message",
+];
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const allowedExtensions = ["pdf", "png", "jpg", "jpeg"];
+
+function validateField(field: ValidatedField, form: FormState): string | undefined {
+  const value = form[field].trim();
+  switch (field) {
+    case "name":
+      return value ? undefined : "يرجى إدخال الاسم الكامل";
+    case "email":
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? undefined : "يرجى إدخال بريد إلكتروني صحيح";
+    case "phone":
+      return /^05[0-9]{8}$/.test(value) ? undefined : "يرجى إدخال رقم جوال صحيح";
+    case "inquiryType":
+      return value ? undefined : "يرجى اختيار نوع الاستفسار";
+    case "subject":
+      return value ? undefined : "يرجى إدخال موضوع الرسالة";
+    case "message":
+      return value ? undefined : "يرجى كتابة الرسالة";
+  }
+}
+
+function validateFile(file: File): string | undefined {
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+  if (!allowedExtensions.includes(extension))
+    return "نوع الملف غير مدعوم. يرجى اختيار ملف PDF أو PNG أو JPG";
+  if (file.size > MAX_FILE_SIZE) return "حجم الملف يتجاوز 5 ميغابايت. يرجى اختيار ملف أصغر";
+  return undefined;
+}
+
+function FieldError({ id, message }: { id: string; message?: string | undefined }) {
+  if (!message) return null;
+  return (
+    <p id={id} dir="rtl" role="alert" className="text-right text-xs font-bold text-destructive">
+      {message}
+    </p>
+  );
+}
+
 function ContactPage() {
   const [form, setForm] = useState<FormState>(initialForm);
-  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const updateField = <K extends keyof FormState>(field: K, value: FormState[K]) => {
-    setForm((prev) => ({ ...prev, [field]: value }));
-    if (submitted) setSubmitted(false);
+  const updateField = <K extends ValidatedField>(field: K, value: FormState[K]) => {
+    const next = { ...form, [field]: value };
+    setForm(next);
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: validateField(field, next) }));
+    }
   };
 
   const handleFileChange = (file: File | null) => {
-    if (file && file.size > 5 * 1024 * 1024) {
-      alert("حجم الملف يتجاوز 5MB. يرجى اختيار ملف أصغر.");
+    const fileError = file ? validateFile(file) : undefined;
+    if (fileError) {
+      setErrors((prev) => ({ ...prev, file: fileError }));
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
-    updateField("file", file);
+    setErrors((prev) => ({ ...prev, file: undefined }));
+    setForm((prev) => ({ ...prev, file }));
   };
 
   const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -84,13 +140,16 @@ function ContactPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setForm(initialForm);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    const nextErrors: FieldErrors = { file: errors.file };
+    for (const field of validatedFields) nextErrors[field] = validateField(field, form);
+    setErrors(nextErrors);
+    const firstInvalid = validatedFields.find((field) => nextErrors[field]);
+    if (firstInvalid) document.getElementById(firstInvalid)?.focus();
   };
 
   const removeFile = () => {
-    updateField("file", null);
+    setForm((prev) => ({ ...prev, file: null }));
+    setErrors((prev) => ({ ...prev, file: undefined }));
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -114,26 +173,7 @@ function ContactPage() {
           </p>
         </div>
 
-        {submitted && (
-          <div className="mb-6 flex items-start justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-right text-emerald-800 animate-in fade-in slide-in-from-top-2 duration-300">
-            <div className="flex items-start gap-3">
-              <CheckCircle size={22} className="mt-0.5 shrink-0 text-emerald-600" />
-              <p className="text-sm font-bold leading-relaxed sm:text-base">
-                تم استلام رسالتك بنجاح، وسيقوم فريق مكافأتي بالرد عليك في أقرب وقت.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSubmitted(false)}
-              className="shrink-0 rounded-lg p-1 text-emerald-600 transition-colors hover:bg-emerald-100"
-              aria-label="إخفاء التنبيه"
-            >
-              <X size={18} />
-            </button>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-2 text-right">
               <Label htmlFor="name" className="text-sm font-bold text-navy">
@@ -141,12 +181,14 @@ function ContactPage() {
               </Label>
               <Input
                 id="name"
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "name-error" : undefined}
                 value={form.name}
                 onChange={(e) => updateField("name", e.target.value)}
                 placeholder="أدخل اسمك الكامل"
-                required
                 className="h-11 rounded-xl border-border bg-background text-right text-sm font-medium text-navy placeholder:text-muted-foreground focus-visible:ring-brand"
               />
+              <FieldError id="name-error" message={errors.name} />
             </div>
 
             <div className="space-y-2 text-right">
@@ -156,7 +198,7 @@ function ContactPage() {
               <Input
                 id="membershipNumber"
                 value={form.membershipNumber}
-                onChange={(e) => updateField("membershipNumber", e.target.value)}
+                onChange={(e) => setForm((prev) => ({ ...prev, membershipNumber: e.target.value }))}
                 placeholder="أدخل رقم العضوية"
                 className="h-11 rounded-xl border-border bg-background text-right text-sm font-medium text-navy placeholder:text-muted-foreground focus-visible:ring-brand"
               />
@@ -168,13 +210,15 @@ function ContactPage() {
               </Label>
               <Input
                 id="email"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "email-error" : undefined}
                 type="email"
                 value={form.email}
                 onChange={(e) => updateField("email", e.target.value)}
                 placeholder="أدخل بريدك الإلكتروني"
-                required
                 className="h-11 rounded-xl border-border bg-background text-right text-sm font-medium text-navy placeholder:text-muted-foreground focus-visible:ring-brand"
               />
+              <FieldError id="email-error" message={errors.email} />
             </div>
 
             <div className="space-y-2 text-right">
@@ -183,15 +227,15 @@ function ContactPage() {
               </Label>
               <Input
                 id="phone"
+                aria-invalid={Boolean(errors.phone)}
+                aria-describedby={errors.phone ? "phone-error" : undefined}
                 type="tel"
                 value={form.phone}
                 onChange={(e) => updateField("phone", e.target.value)}
                 placeholder="05XXXXXXXX"
-                required
-                pattern="05[0-9]{8}"
-                title="يرجى إدخال رقم جوال سعودي صحيح مثل 05XXXXXXXX"
                 className="h-11 rounded-xl border-border bg-background text-right text-sm font-medium text-navy placeholder:text-muted-foreground focus-visible:ring-brand"
               />
+              <FieldError id="phone-error" message={errors.phone} />
             </div>
 
             <div className="space-y-2 text-right sm:col-span-2 lg:col-span-2">
@@ -201,9 +245,10 @@ function ContactPage() {
               <div className="relative">
                 <select
                   id="inquiryType"
+                  aria-invalid={Boolean(errors.inquiryType)}
+                  aria-describedby={errors.inquiryType ? "inquiryType-error" : undefined}
                   value={form.inquiryType}
                   onChange={(e) => updateField("inquiryType", e.target.value)}
-                  required
                   className="flex h-11 w-full appearance-none rounded-xl border border-border bg-background px-3 py-2 text-right text-sm font-medium text-navy outline-none transition-colors focus:border-brand focus:ring-1 focus:ring-brand"
                 >
                   <option value="" disabled>
@@ -220,6 +265,7 @@ function ContactPage() {
                   className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                 />
               </div>
+              <FieldError id="inquiryType-error" message={errors.inquiryType} />
             </div>
           </div>
 
@@ -229,12 +275,14 @@ function ContactPage() {
             </Label>
             <Input
               id="subject"
+              aria-invalid={Boolean(errors.subject)}
+              aria-describedby={errors.subject ? "subject-error" : undefined}
               value={form.subject}
               onChange={(e) => updateField("subject", e.target.value)}
               placeholder="أدخل موضوع الرسالة"
-              required
               className="h-11 rounded-xl border-border bg-background text-right text-sm font-medium text-navy placeholder:text-muted-foreground focus-visible:ring-brand"
             />
+            <FieldError id="subject-error" message={errors.subject} />
           </div>
 
           <div className="space-y-2 text-right">
@@ -243,18 +291,22 @@ function ContactPage() {
             </Label>
             <Textarea
               id="message"
+              aria-invalid={Boolean(errors.message)}
+              aria-describedby={errors.message ? "message-error" : undefined}
               value={form.message}
               onChange={(e) => updateField("message", e.target.value)}
               placeholder="اكتب رسالتك هنا بالتفصيل..."
-              required
               rows={5}
               className="min-h-[140px] rounded-xl border-border bg-background text-right text-sm font-medium text-navy placeholder:text-muted-foreground focus-visible:ring-brand"
             />
+            <FieldError id="message-error" message={errors.message} />
           </div>
 
           <div className="flex flex-col items-stretch justify-between gap-4 lg:flex-row lg:items-end">
             <div className="flex-1 space-y-2 text-right">
-              <Label className="text-sm font-bold text-navy">إرفاق ملف <span className="text-muted-foreground font-normal">(اختياري)</span></Label>
+              <Label className="text-sm font-bold text-navy">
+                إرفاق ملف <span className="text-muted-foreground font-normal">(اختياري)</span>
+              </Label>
               <div
                 onDrop={onDrop}
                 onDragOver={onDragOver}
@@ -284,9 +336,13 @@ function ContactPage() {
                 </div>
               </div>
 
+              <FieldError id="file-error" message={errors.file} />
+
               {form.file && (
                 <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-border bg-brand-soft/30 px-4 py-2.5 animate-in fade-in duration-200">
-                  <span className="min-w-0 truncate text-sm font-bold text-navy">{form.file.name}</span>
+                  <span className="min-w-0 truncate text-sm font-bold text-navy">
+                    {form.file.name}
+                  </span>
                   <button
                     type="button"
                     onClick={removeFile}
