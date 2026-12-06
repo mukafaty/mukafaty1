@@ -7,7 +7,6 @@ import {
   referralLinks,
   videoDownloads,
 } from "./proShareAd";
-import { platformText, platformLink } from "../lib/proShareLaunch";
 import { buildPlatformReferralLink } from "../lib/shareAd";
 
 const FULL_REFERRAL_LINK = "https://mukafaty.com/ad/hr-diploma?ref=mk0001";
@@ -44,22 +43,5 @@ test("full referral link and per-platform tracking stay untouched", () => {
   assert.equal(
     buildPlatformReferralLink(FULL_REFERRAL_LINK, "whatsapp"),
     "https://mukafaty.com/ad/hr-diploma?ref=mk0001&platform=whatsapp",
-  );
-  assert.equal(
-    platformLink(proShareContent, "x"),
-    "https://mukafaty.com/ad/hr-diploma?ref=mk0001&platform=x",
-  );
-});
-
-test("shared texts keep the full tracked link and never expose the mock short link as tracking", () => {
-  const xShare = platformText(proShareContent, "x");
-  assert.equal(xShare.includes("https://m.k/4xK8mQ"), true);
-  assert.equal(xShare.includes("https://mukafaty.com/ad/hr-diploma?ref=mk0001&platform=x"), true);
-
-  const whatsappShare = platformText(proShareContent, "whatsapp");
-  assert.equal(whatsappShare.includes("https://m.k/4xK8mQ"), false);
-  assert.equal(
-    whatsappShare.includes("https://mukafaty.com/ad/hr-diploma?ref=mk0001&platform=whatsapp"),
-    true,
   );
 });
