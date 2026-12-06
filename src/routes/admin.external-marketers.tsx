@@ -25,14 +25,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { Button } from "@/components/ui/button";
-import { MembershipConfirmation } from "@/components/admin/MembershipConfirmation";
 import { useMockMarketers } from "@/data/adminMarketersStore";
 import {
   marketerCities as cities,
   marketerName,
   statusMap,
-  toggleMembership,
-  type Marketer,
 } from "@/data/adminMarketers";
 
 export const Route = createFileRoute("/admin/external-marketers")({
@@ -65,9 +62,7 @@ function ExternalMarketersPage() {
   const [date, setDate] = useState("");
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
-  const { marketers, update } = useMockMarketers();
-  const [confirm, setConfirm] = useState<Marketer | null>(null);
-  const [notice, setNotice] = useState("");
+  const { marketers } = useMockMarketers();
   const stats = [
     {
       title: "إجمالي المسوقين",
@@ -94,15 +89,6 @@ function ExternalMarketersPage() {
       cls: "bg-admin-red/10 text-admin-red",
     },
   ];
-  function changeStatus(m: Marketer) {
-    try {
-      update((records) => toggleMembership(records, m.id));
-      setNotice("تم تحديث حالة العضوية");
-    } catch {
-      setNotice("تعذر حفظ الحالة محليًا، حاول مجددًا");
-    }
-  }
-
   const rows = marketers;
   const pages = Math.max(1, Math.ceil(rows.length / perPage));
   const cur = Math.min(page, pages);
@@ -118,22 +104,6 @@ function ExternalMarketersPage() {
 
   return (
     <div className="space-y-5">
-      {notice && (
-        <p role="status" className="text-sm font-bold text-admin-blue">
-          {notice}
-        </p>
-      )}
-      <MembershipConfirmation
-        open={!!confirm}
-        onOpenChange={(open) => {
-          if (!open) setConfirm(null);
-        }}
-        name={confirm ? marketerName(confirm) : ""}
-        onConfirm={() => {
-          if (confirm) changeStatus(confirm);
-          setConfirm(null);
-        }}
-      />
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-extrabold md:text-3xl">
           <UserRound className="text-admin-blue" size={28} /> المسوقون (خارجي)
@@ -282,14 +252,15 @@ function ExternalMarketersPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="text-right">
-                        <DropdownMenuItem asChild>
+                        <DropdownMenuItem
+                          asChild
+                          className="cursor-pointer focus:bg-admin-blue focus:text-primary-foreground"
+                        >
                           <Link to="/admin/external-marketers/$id" params={{ id: m.id }}>
                             عرض ملف المسوق
                           </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onSelect={() => (m.status === "active" ? setConfirm(m) : changeStatus(m))}
-                        >
+                        <DropdownMenuItem className="cursor-pointer focus:bg-admin-blue focus:text-primary-foreground">
                           {m.status === "active" ? "إيقاف العضوية" : "تفعيل العضوية"}
                         </DropdownMenuItem>
                       </DropdownMenuContent>

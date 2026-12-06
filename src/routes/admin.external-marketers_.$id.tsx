@@ -20,7 +20,6 @@ import {
   EyeOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { MembershipConfirmation } from "@/components/admin/MembershipConfirmation";
 import { MarketerField } from "@/components/admin/MarketerField";
 import { useMockMarketers } from "@/data/adminMarketersStore";
 import {
@@ -29,7 +28,6 @@ import {
   marketerStats,
   socialPlatforms,
   statusMap,
-  toggleMembership,
   type Marketer,
 } from "@/data/adminMarketers";
 
@@ -64,7 +62,7 @@ const sections = [
 
 function MarketerProfilePage() {
   const { id } = Route.useParams();
-  const { marketers, ready, update } = useMockMarketers();
+  const { marketers, ready } = useMockMarketers();
   const marketer = marketers.find((m) => m.id === id);
   if (!ready) return <p className="p-6 text-muted-foreground">جارٍ تحميل ملف المسوق…</p>;
   if (!marketer)
@@ -79,19 +77,11 @@ function MarketerProfilePage() {
         </Button>
       </div>
     );
-  return <Profile key={id} marketer={marketer} update={update} />;
+  return <Profile key={id} marketer={marketer} />;
 }
 
-function Profile({
-  marketer,
-  update,
-}: {
-  marketer: Marketer;
-  update: (fn: (records: Marketer[]) => Marketer[]) => void;
-}) {
-  const [notice, setNotice] = useState("");
+function Profile({ marketer }: { marketer: Marketer }) {
   const [showPassword, setShowPassword] = useState(false);
-  const [confirm, setConfirm] = useState(false);
   const [active, setActive] = useState("personal");
   useEffect(() => {
     let scheduled = false;
@@ -129,14 +119,6 @@ function Profile({
     } = {},
   ) {
     return <MarketerField label={label} value={String(marketer[key])} {...opts} />;
-  }
-  function changeStatus() {
-    try {
-      update((records) => toggleMembership(records, marketer.id));
-      setNotice("تم تحديث حالة العضوية");
-    } catch {
-      setNotice("تعذر حفظ حالة العضوية محليًا، حاول مجددًا");
-    }
   }
   const stats = marketerStats(marketer);
   const statCards = [
@@ -236,7 +218,6 @@ function Profile({
                 ? "border-admin-red/20 bg-admin-red/10 text-admin-red"
                 : "border-admin-green/20 text-admin-green"
             }
-            onClick={() => (marketer.status === "active" ? setConfirm(true) : changeStatus())}
           >
             {marketer.status === "active" ? <Ban /> : <CheckCircle2 />}
             {marketer.status === "active" ? "إيقاف العضوية" : "تفعيل العضوية"}
@@ -251,14 +232,6 @@ function Profile({
           </Button>
         </div>
       </div>
-      {notice && (
-        <p
-          role="status"
-          className="rounded-lg border border-admin-blue/15 bg-admin-blue/5 px-4 py-3 text-sm font-bold text-admin-blue"
-        >
-          {notice}
-        </p>
-      )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {statCards.map((stat, i) => (
           <div
@@ -411,12 +384,6 @@ function Profile({
           className="min-h-28 w-full resize-y rounded-lg border border-admin-blue/15 bg-admin-canvas p-3 text-sm outline-none focus:border-admin-blue"
         />
       </Section>
-      <MembershipConfirmation
-        open={confirm}
-        onOpenChange={setConfirm}
-        name={marketerName(marketer)}
-        onConfirm={changeStatus}
-      />
     </div>
   );
 }
