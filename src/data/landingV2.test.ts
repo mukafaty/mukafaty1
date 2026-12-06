@@ -32,6 +32,13 @@ test("البريد اختياري وتقبل البيانات المكتملة �
   assert.deepEqual(validateLandingV2Form({ ...validValues, email: "test@example.com" }), {});
 });
 
+test("التحقق المحلي يبقي القيم المدخلة كما هي", () => {
+  const values = Object.freeze({ ...validValues, fullName: " مستخدم تجريبي ", email: "test@example.com" });
+  const before = { ...values };
+  assert.deepEqual(validateLandingV2Form(values), {});
+  assert.deepEqual(values, before);
+});
+
 test("حقل الجوال يحوّل الأرقام العربية والفارسية إلى أرقام إنجليزية", () => {
   assert.equal(normalizeLandingV2Phone("٠٥١٢٣٤٥٦٧٨"), "0512345678");
   assert.equal(normalizeLandingV2Phone("۰۵۱۲۳۴۵۶۷۸"), "0512345678");

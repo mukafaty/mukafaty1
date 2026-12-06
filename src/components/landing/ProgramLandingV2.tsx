@@ -1,23 +1,15 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeft,
   Award,
   BadgeCheck,
   CalendarDays,
-  CheckCircle2,
-  Loader2,
   Monitor,
   UsersRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CityCombobox } from "@/components/landing/CityCombobox";
 const topBgAsset = { url: "/images/landing/top-bg.jpg" } as const;
-import {
-  findActiveDiscountForMarketer,
-  findMarketerByReferralCode,
-  getAdProgram,
-  type AttributionState,
-} from "@/data/adReferral";
 import {
   normalizeLandingV2Phone,
   validateLandingV2Form,
@@ -34,8 +26,6 @@ const inputErrorClass = "border-destructive focus:border-destructive focus:ring-
 
 interface ProgramLandingV2Props {
   program: LandingProgramConfig;
-  referralCode?: string | undefined;
-  platform?: string | undefined;
 }
 
 function FieldLabel({
@@ -81,69 +71,16 @@ function HeroDetail({
   );
 }
 
-export function ProgramLandingV2({ program, referralCode, platform }: ProgramLandingV2Props) {
-  const adProgram = useMemo(() => getAdProgram(program.slug), [program.slug]);
-  const refMarketer = useMemo(() => findMarketerByReferralCode(referralCode), [referralCode]);
-
+export function ProgramLandingV2({ program }: ProgramLandingV2Props) {
   const [fullName, setFullName] = useState("");
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<LandingV2FormErrors>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const attribution: AttributionState = useMemo(() => {
-    if (refMarketer) {
-      const autoDiscount = findActiveDiscountForMarketer(refMarketer.id, adProgram.slug);
-      return {
-        marketerId: refMarketer.id,
-        referralCode: refMarketer.referralCode,
-        discountCode: autoDiscount?.code ?? null,
-        discountPercentage: autoDiscount?.discountPercentage ?? null,
-        campaignName: autoDiscount?.campaignName ?? null,
-        platform: platform ?? null,
-      };
-    }
-    return {
-      marketerId: null,
-      referralCode: null,
-      discountCode: null,
-      discountPercentage: null,
-      campaignName: null,
-      platform: platform ?? null,
-    };
-  }, [refMarketer, platform, adProgram.slug]);
-
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors = validateLandingV2Form({ fullName, city, phone, email });
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-
-    setSubmitting(true);
-    const payload = {
-      adSlug: adProgram.slug,
-      marketerId: attribution.marketerId,
-      referralCode: attribution.referralCode,
-      discountCode: attribution.discountCode,
-      discountPercentage: attribution.discountPercentage ?? 0,
-      campaignName: attribution.campaignName,
-      platform: attribution.platform,
-      customerData: {
-        fullName: fullName.trim(),
-        city: city.trim(),
-        phone: phone.trim(),
-        email: email.trim(),
-      },
-    };
-    // نفس الإرسال التجريبي الحالي إلى أن تُربط الصفحة الأصلية بقاعدة البيانات.
-    console.log("Mock submit payload:", payload);
-
-    window.setTimeout(() => {
-      setSubmitting(false);
-      setSubmitted(true);
-    }, 800);
   };
 
   const clearError = (field: keyof LandingV2FormErrors) => {
@@ -197,19 +134,6 @@ export function ProgramLandingV2({ program, referralCode, platform }: ProgramLan
                 className="mx-auto block h-auto w-full max-w-[340px] object-contain"
               />
 
-              {submitted ? (
-                <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
-                  <span className="grid size-16 place-items-center rounded-full bg-brand-soft text-brand">
-                    <CheckCircle2 size={38} aria-hidden="true" />
-                  </span>
-                  <h2 id="registration-v2-title" className="mt-5 text-2xl font-black text-landing-v2-navy sm:text-3xl">
-                    تم إرسال طلب التسجيل بنجاح 🎉
-                  </h2>
-                  <p className="mt-3 max-w-sm text-sm font-medium leading-7 text-landing-v2-copy">
-                    شكرًا لاهتمامك بالبرنامج. تم استلام بياناتك بنجاح وسيتم التواصل معك لاستكمال إجراءات التسجيل.
-                  </p>
-                </div>
-              ) : (
                 <div className="mt-10 lg:mt-16">
                   <div className="text-right">
                     <div className="flex items-center justify-start gap-2.5">
@@ -239,13 +163,14 @@ export function ProgramLandingV2({ program, referralCode, platform }: ProgramLan
                         placeholder="أدخل اسمك الكامل"
                         value={fullName}
                         aria-invalid={Boolean(errors.fullName)}
+                        aria-describedby={errors.fullName ? "landing-v2-full-name-error" : undefined}
                         onChange={(event) => {
                           setFullName(event.target.value);
                           if (event.target.value.trim()) clearError("fullName");
                         }}
                       />
                       {errors.fullName ? (
-                        <p className="mt-2 text-xs font-bold text-destructive">{errors.fullName}</p>
+                        <p id="landing-v2-full-name-error" dir="rtl" role="alert" className="mt-2 text-xs font-bold text-destructive">{errors.fullName}</p>
                       ) : null}
                     </div>
 
@@ -264,7 +189,7 @@ export function ProgramLandingV2({ program, referralCode, platform }: ProgramLan
                         }}
                       />
                       {errors.city ? (
-                        <p className="mt-2 text-xs font-bold text-destructive">{errors.city}</p>
+                        <p id="landing-v2-city-error" dir="rtl" role="alert" className="mt-2 text-xs font-bold text-destructive">{errors.city}</p>
                       ) : null}
                     </div>
 
@@ -285,6 +210,7 @@ export function ProgramLandingV2({ program, referralCode, platform }: ProgramLan
                         placeholder="05XXXXXXXX"
                         value={phone}
                         aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? "landing-v2-phone-error" : undefined}
                         onChange={(event) => {
                           const value = normalizeLandingV2Phone(event.target.value);
                           setPhone(value);
@@ -292,7 +218,7 @@ export function ProgramLandingV2({ program, referralCode, platform }: ProgramLan
                         }}
                       />
                       {errors.phone ? (
-                        <p className="mt-2 text-xs font-bold text-destructive">{errors.phone}</p>
+                        <p id="landing-v2-phone-error" dir="rtl" role="alert" className="mt-2 text-xs font-bold text-destructive">{errors.phone}</p>
                       ) : null}
                     </div>
 
@@ -308,6 +234,7 @@ export function ProgramLandingV2({ program, referralCode, platform }: ProgramLan
                         placeholder="example@domain.com"
                         value={email}
                         aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? "landing-v2-email-error" : undefined}
                         onChange={(event) => {
                           setEmail(event.target.value);
                           const value = event.target.value.trim();
@@ -315,30 +242,19 @@ export function ProgramLandingV2({ program, referralCode, platform }: ProgramLan
                         }}
                       />
                       {errors.email ? (
-                        <p className="mt-2 text-xs font-bold text-destructive">{errors.email}</p>
+                        <p id="landing-v2-email-error" dir="rtl" role="alert" className="mt-2 text-xs font-bold text-destructive">{errors.email}</p>
                       ) : null}
                     </div>
 
                     <Button
                       type="submit"
-                      disabled={submitting}
-                      className="h-12 w-full rounded-full bg-brand text-base font-bold text-primary-foreground hover:bg-brand/90 disabled:opacity-70"
+                      className="h-12 w-full rounded-full bg-brand text-base font-bold text-primary-foreground hover:bg-brand/90"
                     >
-                      {submitting ? (
-                        <>
-                          جاري الإرسال...
-                          <Loader2 size={19} className="animate-spin" aria-hidden="true" />
-                        </>
-                      ) : (
-                        <>
-                          إرسال
-                          <ArrowLeft size={17} aria-hidden="true" />
-                        </>
-                      )}
+                      إرسال
+                      <ArrowLeft size={17} aria-hidden="true" />
                     </Button>
                   </form>
                 </div>
-              )}
             </section>
 
             <div className="flex min-w-0 items-center justify-center p-5 sm:p-8 lg:px-0 lg:py-10">

@@ -29,3 +29,5 @@
 
 - Demo account password verification runs in a server function (`src/lib/demo-auth.server.ts`); the browser only stores the session marker after the server confirms, so the password never ships in client code.
 - The project is frontend-only with mock data and no Supabase or backend database; do not reintroduce a Supabase client, so the handoff stays self-contained.
+
+- The shared ad landing registration form validates locally and retains inputs; keep referral metadata in routes, not in submission payloads, so frontend handoff cannot send or persist registrations.

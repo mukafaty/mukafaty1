@@ -56,7 +56,6 @@ export const Route = createFileRoute("/ad/$slug")({
 
 function AdLandingPage() {
   const { slug } = Route.useParams();
-  const { ref, platform } = Route.useSearch();
   const program = getLandingProgram(slug);
-  return <ProgramLandingV2 program={program} referralCode={ref} platform={platform} />;
+  return <ProgramLandingV2 program={program} />;
 }

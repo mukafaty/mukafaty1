@@ -43,6 +43,5 @@ export const Route = createFileRoute("/ad-preview/hr-diploma")({
 });
 
 function HrDiplomaLandingPreview() {
-  const { ref, platform } = Route.useSearch();
-  return <ProgramLandingV2 program={hrDiplomaLanding} referralCode={ref} platform={platform} />;
+  return <ProgramLandingV2 program={hrDiplomaLanding} />;
 }
