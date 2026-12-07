@@ -5,7 +5,6 @@ import {
   CalendarDays,
   ChevronDown,
   Coins,
-  Medal,
   RotateCcw,
   Trophy,
   TrendingUp,
@@ -165,21 +164,7 @@ const STATS = [
 ];
 
 function RankBadge({ rank }: { rank: number }) {
-  const tone =
-    rank === 1
-      ? "bg-amber-100 text-amber-600"
-      : rank === 2
-        ? "bg-slate-100 text-slate-500"
-        : "bg-orange-100 text-orange-600";
-  if (rank > 3) return <span className="text-sm font-bold text-navy">{rank}</span>;
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${tone}`}>
-        <Medal size={14} />
-      </span>
-      <span className="text-sm font-bold text-navy">{rank}</span>
-    </span>
-  );
+  return <span className="text-sm font-bold text-navy">{rank}</span>;
 }
 
 function FilterSelect({
@@ -452,9 +437,6 @@ function TopPage() {
             </span>
             <div className="min-w-0">
               <h2 className="text-lg font-black text-navy">ترتيبك الحالي</h2>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                استمر ونافس للوصول إلى المراكز الأولى.
-              </p>
             </div>
           </div>
 
