@@ -657,7 +657,7 @@ function ProSharePage() {
           {referralLinks.map((link) => (
             <ReferralLinkCard
               key={link.id}
-              title={link.title}
+              title={link.id === "discount-code" ? "كود الإحالة" : link.title}
               value={link.value}
               isDiscount={link.id === "discount-code"}
             />

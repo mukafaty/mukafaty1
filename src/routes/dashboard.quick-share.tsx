@@ -309,7 +309,7 @@ function QuickSharePage() {
         <CopyField value={quickSharePageShortLink} label="رابط الإحالة المختصر" />
         <CopyField
           value={ad.discountCode}
-          label="كود الخصم"
+          label="كود الإحالة"
           emptyMessage="لا يوجد كود خصم لهذا الإعلان"
         />
       </div>
