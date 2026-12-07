@@ -18,7 +18,6 @@ import { Route as PasswordRouteImport } from './routes/password'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProtectRouteImport } from './routes/protect'
 import { Route as RegisterRouteImport } from './routes/register'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AdPreviewHrDiplomaRouteImport } from './routes/ad-preview.hr-diploma'
 import { Route as AdSlugRouteImport } from './routes/ad.$slug'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -87,11 +86,6 @@ const ProtectRoute = ProtectRouteImport.update({
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdPreviewHrDiplomaRoute = AdPreviewHrDiplomaRouteImport.update({
@@ -227,7 +221,6 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/protect': typeof ProtectRoute
   '/register': typeof RegisterRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/ad-preview/hr-diploma': typeof AdPreviewHrDiplomaRoute
   '/ad/$slug': typeof AdSlugRoute
   '/admin/ads': typeof AdminAdsRoute
@@ -261,7 +254,6 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/protect': typeof ProtectRoute
   '/register': typeof RegisterRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/ad-preview/hr-diploma': typeof AdPreviewHrDiplomaRoute
   '/ad/$slug': typeof AdSlugRoute
   '/admin/ads': typeof AdminAdsRoute
@@ -298,7 +290,6 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/protect': typeof ProtectRoute
   '/register': typeof RegisterRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/ad-preview/hr-diploma': typeof AdPreviewHrDiplomaRoute
   '/ad/$slug': typeof AdSlugRoute
   '/admin/ads': typeof AdminAdsRoute
@@ -336,7 +327,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/protect'
     | '/register'
-    | '/reset-password'
     | '/ad-preview/hr-diploma'
     | '/ad/$slug'
     | '/admin/ads'
@@ -370,7 +360,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/protect'
     | '/register'
-    | '/reset-password'
     | '/ad-preview/hr-diploma'
     | '/ad/$slug'
     | '/admin/ads'
@@ -406,7 +395,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/protect'
     | '/register'
-    | '/reset-password'
     | '/ad-preview/hr-diploma'
     | '/ad/$slug'
     | '/admin/ads'
@@ -443,7 +431,6 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ProtectRoute: typeof ProtectRoute
   RegisterRoute: typeof RegisterRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
   AdPreviewHrDiplomaRoute: typeof AdPreviewHrDiplomaRoute
   AdSlugRoute: typeof AdSlugRoute
   InternalMarketerClientsRoute: typeof InternalMarketerClientsRoute
@@ -513,13 +500,6 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ad-preview/hr-diploma': {
@@ -761,7 +741,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ProtectRoute: ProtectRoute,
   RegisterRoute: RegisterRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
   AdPreviewHrDiplomaRoute: AdPreviewHrDiplomaRoute,
   AdSlugRoute: AdSlugRoute,
   InternalMarketerClientsRoute: InternalMarketerClientsRoute,
