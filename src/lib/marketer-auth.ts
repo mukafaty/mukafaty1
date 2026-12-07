@@ -2,7 +2,7 @@ import { redirect } from "@tanstack/react-router";
 import { getDemoSession } from "./demo-auth";
 import { hasSiteAccess, isAuthenticated } from "./temp-auth";
 
-/** This gate grants only the existing mock marketer UI, never admin/support access. */
+/** This gate grants only the existing mock marketer UI, never admin access. */
 export async function requireMarketerAccess(destination: "/login" | "/protect" = "/login") {
   if (isAuthenticated() || getDemoSession()) return;
   throw redirect({ to: destination, replace: true });
