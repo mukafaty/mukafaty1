@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/site/Header";
 import { HeroSection } from "@/components/site/HeroSection";
 import { StepsSection } from "@/components/site/StepsSection";
+import { PlatformResultsSection } from "@/components/site/PlatformResultsSection";
 import { Footer } from "@/components/site/Footer";
 import { requireSiteAccess } from "@/lib/marketer-auth";
 
@@ -37,7 +38,12 @@ function Index() {
           <HeroSection />
           <div className="flex flex-col md:min-h-dvh">
             <StepsSection />
-            <Footer />
+          </div>
+          <div className="flex w-full flex-col bg-platform-canvas lg:min-h-dvh">
+            <PlatformResultsSection />
+            <div className="mt-auto">
+              <Footer />
+            </div>
           </div>
         </main>
       </div>

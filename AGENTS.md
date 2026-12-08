@@ -33,3 +33,4 @@
 - The shared ad landing registration form validates locally and retains inputs; keep referral metadata in routes, not in submission payloads, so frontend handoff cannot send or persist registrations.
 
 - The `admin` account is verified by a server function (`src/lib/admin-auth.server.ts`) on every host; the 666 code is accepted on /protect only, so the /admin entry has a single admin identity.
+- The homepage platform-results chart uses presentation-only constants inside its own component, so the illustration never reads or alters dashboard report data.
