@@ -24,6 +24,52 @@ const platforms = [
 const MAX_CLICKS = Math.max(...platforms.map((p) => p.clicks));
 const BAR_DURATION_MS = 1100;
 const BAR_STAGGER_MS = 110;
+const ENTRY_TOTAL_MS = BAR_DURATION_MS + BAR_STAGGER_MS * (platforms.length - 1) + 80;
+const PAIR_CYCLE_MS = 3000;
+
+type PlatformName = (typeof platforms)[number]["name"];
+
+/** Presentation-only idle loop: one pair moves per cycle (out and back), every other bar stays at its base value. */
+const idlePairs: ReadonlyArray<ReadonlyArray<{ name: PlatformName; peak: number }>> = [
+  [{ name: "إنستغرام", peak: 420 }, { name: "سناب شات", peak: 500 }],
+  [{ name: "واتساب", peak: 745 }, { name: "تيليجرام", peak: 160 }],
+  [{ name: "تيك توك", peak: 462 }, { name: "فيسبوك", peak: 335 }],
+  [{ name: "إكس", peak: 172 }, { name: "إنستغرام", peak: 392 }],
+];
+
+/** Values of every bar at `elapsed` ms into the idle loop. */
+function idleValuesAt(elapsed: number): number[] {
+  const pair = idlePairs[Math.floor(elapsed / PAIR_CYCLE_MS) % idlePairs.length] ?? [];
+  const progress = (elapsed % PAIR_CYCLE_MS) / PAIR_CYCLE_MS;
+  const swing = (1 - Math.cos(progress * 2 * Math.PI)) / 2;
+  return platforms.map((p) => {
+    const move = pair.find((item) => item.name === p.name);
+    return move ? p.clicks + (move.peak - p.clicks) * swing : p.clicks;
+  });
+}
+
+/** Starts once the entry animation has finished; stays null for visitors who prefer reduced motion. */
+function useIdleValues(entered: boolean) {
+  const [values, setValues] = useState<number[] | null>(null);
+  useEffect(() => {
+    if (!entered || prefersReducedMotion()) return;
+    let frame = 0;
+    let start: number | null = null;
+    const tick = (now: number) => {
+      if (start === null) start = now;
+      setValues(idleValuesAt(now - start));
+      frame = requestAnimationFrame(tick);
+    };
+    const timer = window.setTimeout(() => {
+      frame = requestAnimationFrame(tick);
+    }, ENTRY_TOTAL_MS);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, [entered]);
+  return values;
+}
 
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -102,6 +148,7 @@ function RewardsCard() {
 
 function PlatformChart() {
   const { ref, entered } = useEnteredView<HTMLDivElement>();
+  const idleValues = useIdleValues(entered);
   return (
     <div
       ref={ref}
@@ -120,22 +167,33 @@ function PlatformChart() {
             ))}
           </div>
           <div className="relative flex h-full items-end gap-2 sm:gap-4">
-            {platforms.map((p, index) => (
-              <div key={p.name} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-                <span className="mb-1.5 text-xs font-black tabular-nums text-navy sm:text-base">
-                  <CountUp value={p.clicks} active={entered} delay={index * BAR_STAGGER_MS} />
-                </span>
-                <span
-                  data-platform-bar
-                  className="platform-bar w-full rounded-t-[10px]"
-                  style={{
-                    height: entered ? `${(p.clicks / MAX_CLICKS) * 82}%` : "0%",
-                    transitionDelay: `${index * BAR_STAGGER_MS}ms`,
-                    backgroundImage: p.fill,
-                  }}
-                />
-              </div>
-            ))}
+            {platforms.map((p, index) => {
+              const idle = idleValues?.[index];
+              return (
+                <div key={p.name} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+                  <span className="mb-1.5 text-xs font-black tabular-nums text-navy sm:text-base">
+                    {idle === undefined ? (
+                      <CountUp value={p.clicks} active={entered} delay={index * BAR_STAGGER_MS} />
+                    ) : (
+                      Math.round(idle)
+                    )}
+                  </span>
+                  <span
+                    data-platform-bar
+                    className="platform-bar w-full rounded-t-[10px]"
+                    style={
+                      idle === undefined
+                        ? {
+                            height: entered ? `${(p.clicks / MAX_CLICKS) * 82}%` : "0%",
+                            transitionDelay: `${index * BAR_STAGGER_MS}ms`,
+                            backgroundImage: p.fill,
+                          }
+                        : { height: `${(idle / MAX_CLICKS) * 82}%`, transition: "none", backgroundImage: p.fill }
+                    }
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
         <div className="mt-3 flex gap-2 sm:gap-4">
