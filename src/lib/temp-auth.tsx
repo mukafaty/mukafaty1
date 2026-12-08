@@ -60,7 +60,7 @@ export function verifyCredentials(username: string, password: string) {
   return username.trim() === EXPECTED_USER && password === EXPECTED_PASS;
 }
 
-/** Temporary numeric admin shortcut; the `admin` account is verified on the server (admin-auth). */
+/** Numeric access code accepted on /protect only; the `admin` account is verified on the server (admin-auth). */
 export function verifyAdminCredentials(username: string, password: string) {
   return username.trim() === "666" && password === "666";
 }

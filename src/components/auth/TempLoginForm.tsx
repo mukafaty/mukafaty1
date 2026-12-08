@@ -6,8 +6,8 @@ import { signIn, signOut, verifyAdminCredentials, verifyCredentials } from "@/li
 import { signInMajed, signOutMajed, verifyMajedCredentials } from "@/lib/internal-marketer-auth";
 import { verifyAdminAccount } from "@/lib/admin-auth.functions";
 
-/** The existing temporary login screen, shared by /protect and the /admin entry. */
-export function TempLoginForm() {
+/** The existing temporary login screen, shared by /protect and the /admin entry (where the 666 code is not accepted). */
+export function TempLoginForm({ adminEntry = false }: { adminEntry?: boolean }) {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -30,7 +30,7 @@ export function TempLoginForm() {
       signOut();
       signInMajed();
       void navigate({ to: "/internal-marketer/clients", replace: true });
-    } else if (verifyAdminCredentials(username, password) || (await isAdminAccount())) {
+    } else if ((!adminEntry && verifyAdminCredentials(username, password)) || (await isAdminAccount())) {
       signOutMajed();
       signIn();
       void navigate({ to: "/admin", replace: true });

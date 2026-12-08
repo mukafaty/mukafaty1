@@ -20,7 +20,7 @@ function AdminEntry() {
     );
   }
 
-  if (authed === false && isAdminEntry) return <TempLoginForm />;
+  if (authed === false && isAdminEntry) return <TempLoginForm adminEntry />;
 
   return (
     <RequireAuth>
