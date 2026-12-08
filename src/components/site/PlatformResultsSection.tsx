@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { MousePointer2, TrendingUp, UserPlus, Wallet } from "lucide-react";
 import { TiktokColorIcon } from "@/components/dashboard/SocialIcons";
@@ -21,10 +22,64 @@ const platforms = [
 ] as const;
 
 const MAX_CLICKS = Math.max(...platforms.map((p) => p.clicks));
+const BAR_DURATION_MS = 1100;
+const BAR_STAGGER_MS = 110;
+
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Turns true once, the first time the element scrolls into view (immediately when motion is reduced). */
+function useEnteredView<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+      setEntered(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setEntered(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, entered };
+}
+
+function CountUp({ value, active, delay }: { value: number; active: boolean; delay: number }) {
+  const [shown, setShown] = useState(() => (prefersReducedMotion() ? value : 0));
+  useEffect(() => {
+    if (!active) return;
+    if (prefersReducedMotion()) {
+      setShown(value);
+      return;
+    }
+    let frame = 0;
+    let start: number | null = null;
+    const tick = (now: number) => {
+      if (start === null) start = now + delay;
+      const t = Math.min(Math.max((now - start) / BAR_DURATION_MS, 0), 1);
+      setShown(Math.round(value * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [active, value, delay]);
+  return <>{shown}</>;
+}
 
 function RewardsCard() {
   return (
-    <div className="absolute -top-12 right-3 w-60 rounded-3xl border border-background bg-background/95 px-4 pb-3 pt-7 shadow-[var(--shadow-card)] sm:-right-5 sm:w-72">
+    <div className="platform-float absolute -top-12 right-3 w-60 rounded-3xl border border-background bg-background/95 px-4 pb-3 pt-7 shadow-[var(--shadow-card)] sm:-right-5 sm:w-72">
       <div className="relative h-24">
         <svg viewBox="0 0 280 96" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
           <defs>
@@ -46,14 +101,16 @@ function RewardsCard() {
 }
 
 function PlatformChart() {
+  const { ref, entered } = useEnteredView<HTMLDivElement>();
   return (
     <div
+      ref={ref}
       dir="ltr"
       role="img"
       aria-label="رسم توضيحي لعدد النقرات حسب المنصة ومبالغ المكافآت بالريال"
       className="relative mx-auto mt-12 w-full max-w-xl lg:mt-6"
     >
-      <div className="absolute -inset-x-4 -inset-y-6 -rotate-3 rounded-[3rem] bg-linear-to-br from-brand/35 via-brand/20 to-brand/10 sm:-inset-x-8 sm:-inset-y-10" aria-hidden />
+      <div className="platform-sway absolute -inset-x-4 -inset-y-6 rounded-[3rem] bg-linear-to-br from-brand/35 via-brand/20 to-brand/10 sm:-inset-x-8 sm:-inset-y-10" aria-hidden />
       <div className="relative rounded-[2rem] border border-background bg-background/90 px-4 pb-5 pt-20 shadow-[var(--shadow-card)] sm:px-7 sm:pt-24">
         <RewardsCard />
         <div className="relative h-52 sm:h-64">
@@ -63,12 +120,19 @@ function PlatformChart() {
             ))}
           </div>
           <div className="relative flex h-full items-end gap-2 sm:gap-4">
-            {platforms.map((p) => (
+            {platforms.map((p, index) => (
               <div key={p.name} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-                <span className="mb-1.5 text-xs font-black text-navy sm:text-base">{p.clicks}</span>
+                <span className="mb-1.5 text-xs font-black tabular-nums text-navy sm:text-base">
+                  <CountUp value={p.clicks} active={entered} delay={index * BAR_STAGGER_MS} />
+                </span>
                 <span
-                  className="w-full rounded-t-[10px]"
-                  style={{ height: `${(p.clicks / MAX_CLICKS) * 82}%`, backgroundImage: p.fill }}
+                  data-platform-bar
+                  className="platform-bar w-full rounded-t-[10px]"
+                  style={{
+                    height: entered ? `${(p.clicks / MAX_CLICKS) * 82}%` : "0%",
+                    transitionDelay: `${index * BAR_STAGGER_MS}ms`,
+                    backgroundImage: p.fill,
+                  }}
                 />
               </div>
             ))}
@@ -106,7 +170,7 @@ export function PlatformResultsSection() {
           <ul className="mt-8 space-y-5">
             {points.map(({ label, icon: Icon }) => (
               <li key={label} className="flex items-center gap-4">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-register-blue text-register-blue">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-register-blue text-register-blue transition-transform duration-300 ease-out hover:scale-125 motion-reduce:transition-none">
                   <Icon size={22} strokeWidth={2} aria-hidden />
                 </span>
                 <span className="text-lg font-bold text-navy sm:text-xl">{label}</span>
@@ -115,7 +179,7 @@ export function PlatformResultsSection() {
           </ul>
           <Link
             to="/register"
-            className="mt-10 inline-flex h-14 w-full max-w-md items-center justify-center rounded-full bg-register-blue text-xl font-bold text-primary-foreground transition-colors duration-300 hover:bg-navy"
+            className="mt-10 inline-flex h-14 w-full max-w-md items-center justify-center rounded-full bg-home-navy text-xl font-bold text-white transition-[background-color,transform] duration-300 ease-out hover:scale-[1.04] hover:bg-home-royal hover:text-white motion-reduce:transition-colors motion-reduce:hover:scale-100"
           >
             ابدأ الآن
           </Link>
