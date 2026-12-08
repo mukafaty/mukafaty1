@@ -375,7 +375,7 @@ function AdsPage() {
                     </div>
                   </td>
                   <td className="px-3 py-3">
-                    <DropdownMenu dir="rtl">
+                    <DropdownMenu modal={false} dir="rtl">
                       <DropdownMenuTrigger
                         aria-label="الإجراءات"
                         className="grid h-8 w-8 place-items-center rounded-lg hover:bg-admin-canvas"

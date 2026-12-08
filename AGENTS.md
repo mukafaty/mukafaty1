@@ -12,6 +12,7 @@
 - Keep homepage presentation-only referral samples separate from activity records so updating its table does not alter statistics or chart data.
 - Calculate dashboard mock card totals by calibrating the existing dated click activity to one all-time baseline; keep chart records unchanged to isolate card-only adjustments.
 - Admin ad creation and management use one browser-only mock store with locally persisted metadata; local media URLs stay session-only to avoid implying uploaded files or changing real marketer ads.
+- Admin ad row action menus are non-modal so scrollbar compensation cannot shift the table or separate the sticky header from the fixed sidebar.
 - Admin program management uses an isolated in-memory mock dataset and pure filter, statistics, pagination, and status helpers; this keeps trial actions independent of real programs and other pages.
 - External marketer list and profiles share a validated browser-local mock store; immutable membership IDs and pure reward/validation helpers keep edits isolated from real accounts.
 - Commercial font files live in public/fonts/ and are declared with real @font-face rules in src/styles.css; never reference a font family whose file is not loaded, and keep font-specific weights scoped to the page that asked for them.
