@@ -60,10 +60,9 @@ export function verifyCredentials(username: string, password: string) {
   return username.trim() === EXPECTED_USER && password === EXPECTED_PASS;
 }
 
-/** Temporary admin gate credentials (development only). */
+/** Temporary numeric admin shortcut; the `admin` account is verified on the server (admin-auth). */
 export function verifyAdminCredentials(username: string, password: string) {
-  const u = username.trim();
-  return (u === "666" && password === "666") || (u === "admin" && password === "admin321");
+  return username.trim() === "666" && password === "666";
 }
 
 export function isAuthenticated() {

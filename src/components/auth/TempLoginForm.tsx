@@ -4,6 +4,7 @@ import { Eye, EyeOff, Lock, User } from "lucide-react";
 const logoAsset = { url: "/images/mukafaty-logo.png" } as const;
 import { signIn, signOut, verifyAdminCredentials, verifyCredentials } from "@/lib/temp-auth";
 import { signInMajed, signOutMajed, verifyMajedCredentials } from "@/lib/internal-marketer-auth";
+import { verifyAdminAccount } from "@/lib/admin-auth.functions";
 
 /** The existing temporary login screen, shared by /protect and the /admin entry. */
 export function TempLoginForm() {
@@ -13,14 +14,23 @@ export function TempLoginForm() {
   const [error, setError] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function isAdminAccount() {
+    if (username.trim() !== "admin") return false;
+    try {
+      return (await verifyAdminAccount({ data: { username, password } })).ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (verifyMajedCredentials(username, password)) {
       // Switching to Majed must never leave an admin account session active.
       signOut();
       signInMajed();
       void navigate({ to: "/internal-marketer/clients", replace: true });
-    } else if (verifyAdminCredentials(username, password)) {
+    } else if (verifyAdminCredentials(username, password) || (await isAdminAccount())) {
       signOutMajed();
       signIn();
       void navigate({ to: "/admin", replace: true });
@@ -41,7 +51,7 @@ export function TempLoginForm() {
           <h1 className="mt-6 text-2xl font-bold text-navy">تسجيل الدخول</h1>
         </div>
 
-        <form onSubmit={onSubmit} className="mt-7 space-y-4">
+        <form onSubmit={(e) => void onSubmit(e)} className="mt-7 space-y-4">
           <div>
             <label htmlFor="username" className="mb-1.5 block text-sm font-bold text-navy">اسم المستخدم</label>
             <div className="relative">

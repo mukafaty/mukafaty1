@@ -31,3 +31,5 @@
 - The project is frontend-only with mock data and no Supabase or backend database; do not reintroduce a Supabase client, so the handoff stays self-contained.
 
 - The shared ad landing registration form validates locally and retains inputs; keep referral metadata in routes, not in submission payloads, so frontend handoff cannot send or persist registrations.
+
+- The `admin` account is verified by a server function (`src/lib/admin-auth.server.ts`): preview/local hosts accept the demo password, the published site only the `ADMIN_PASSWORD` secret, so a weak password never opens the public /admin.
